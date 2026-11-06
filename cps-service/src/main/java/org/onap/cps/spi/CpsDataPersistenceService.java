@@ -110,6 +110,21 @@ public interface CpsDataPersistenceService {
                                Map<String, Map<String, Serializable>> updatedLeavesPerXPath);
 
     /**
+     * Updates data leaves for multiple data nodes in a delete-aware manner.
+     * For each affected data node, leaf keys present in the source leaves but absent from the
+     * target leaves are removed, the target leaves are then merged in, and all other existing
+     * leaves and descendants are preserved.
+     *
+     * @param dataspaceName              dataspace name
+     * @param anchorName                 anchor name
+     * @param sourceLeavesPerXPath       Map of xPaths to the source (pre-change) leaf nodes
+     * @param targetLeavesPerXPath       Map of xPaths to the target (post-change) leaf nodes
+     */
+    void batchUpdateDataLeavesWithDelta(String dataspaceName, String anchorName,
+                                        Map<String, Map<String, Serializable>> sourceLeavesPerXPath,
+                                        Map<String, Map<String, Serializable>> targetLeavesPerXPath);
+
+    /**
      * Replaces multiple existing data nodes' content including descendants in a batch operation.
      *
      * @param dataspaceName dataspace name
