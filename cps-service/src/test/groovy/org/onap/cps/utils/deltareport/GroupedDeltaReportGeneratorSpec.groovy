@@ -31,6 +31,23 @@ class GroupedDeltaReportGeneratorSpec extends Specification {
     def mockDeltaReportHelper = Mock(DeltaReportHelper)
     def objectUnderTest = new GroupedDeltaReportGenerator(mockDeltaReportHelper)
 
+    def 'Condensed delta report generation for #scenario at the root level uses the xpath without list keys'() {
+        given: 'a top-level list element that exists only in the source or only in the target'
+            def listElement = new DataNode(xpath: "/bookstore-address[@bookstore-name='Easons']", leaves: ['bookstore-name': 'Easons'])
+            def sourceDataNodes = isRemoved ? [listElement] : []
+            def targetDataNodes = isRemoved ? [] : [listElement]
+        when: 'condensed delta reports are created'
+            def deltaReports = objectUnderTest.createCondensedDeltaReports(sourceDataNodes, targetDataNodes)
+        then: 'there is a single entry with the expected action and the list xpath without keys'
+            assert deltaReports.size() == 1
+            assert deltaReports[0].action == expectedAction
+            assert deltaReports[0].xpath == '/bookstore-address'
+        where: 'the following list element changes are used'
+            scenario                         | isRemoved || expectedAction
+            'a removed list element'         | true      || 'remove'
+            'an added list element'          | false     || 'create'
+    }
+
     def 'Condensed delta report generation with an unexpected checked exception in an async task'() {
         given: 'a future pre-failed with a checked exception (not a RuntimeException)'
             def failedFuture = new CompletableFuture<List>()
