@@ -40,6 +40,8 @@ abstract class FunctionalSpecBase extends CpsIntegrationSpecBase {
     def static BOOKSTORE_ANCHOR_4 = 'copyOfSourceAnchor1'
     def static BOOKSTORE_ANCHOR_5 = 'bookstoreAnchorForDeltaReport1'
     def static BOOKSTORE_ANCHOR_6 = 'bookstoreAnchorXml1'
+    def static BOOKSTORE_ANCHOR_7 = 'rootReplacementSourceAnchor'
+    def static BOOKSTORE_ANCHOR_8 = 'rootReplacementTargetAnchor'
 
     def static initialized = false
     def static bookstoreJsonData = readResourceDataFile('bookstore/bookstoreData.json')
@@ -92,6 +94,21 @@ abstract class FunctionalSpecBase extends CpsIntegrationSpecBase {
         addAnchorsWithData(NUMBER_OF_ANCHORS_PER_DATASPACE_WITH_BOOKSTORE_DELTA_DATA, FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, 'bookstoreSourceAnchor', bookstoreJsonData, JSON)
         addAnchorsWithData(NUMBER_OF_ANCHORS_PER_DATASPACE_WITH_BOOKSTORE_DELTA_DATA, FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, 'copyOfSourceAnchor', bookstoreJsonData, JSON)
         addAnchorsWithData(NUMBER_OF_ANCHORS_PER_DATASPACE_WITH_BOOKSTORE_DELTA_DATA, FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, 'bookstoreAnchorForDeltaReport', bookstoreJsonDataForDeltaReport, JSON)
+        if (!anchorExists(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7)) {
+            cpsAnchorService.createAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, BOOKSTORE_ANCHOR_7)
+            cpsDataService.saveData(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, '{"bookstore":{"bookstore-name":"Source Bookstore","categories":[{"code":1,"name":"Children","books":[{"title":"Matilda","price":20,"lang":"English"}]},{"code":2,"name":"Kids"}]}}', OffsetDateTime.now(), JSON)
+        }
+
+        if (!anchorExists(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_8)) {
+            cpsAnchorService.createAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, BOOKSTORE_ANCHOR_8)
+            cpsDataService.saveData(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_8, '{"bookstore":{"bookstore-name":"Target Bookstore","categories":[{"code":1,"name":"Children","books":[{"title":"Matilda","price":25,"lang":"English"}]},{"code":2,"name":"Kids"}]}}', OffsetDateTime.now(), JSON)
+        }
+    }
+
+    def restoreRootReplacementSourceAnchor() {
+        cpsAnchorService.deleteAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7)
+        cpsAnchorService.createAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, BOOKSTORE_ANCHOR_7)
+        cpsDataService.saveData(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, '{"bookstore":{"bookstore-name":"Source Bookstore","categories":[{"code":1,"name":"Children","books":[{"title":"Matilda","price":20,"lang":"English"}]},{"code":2,"name":"Kids"}]}}', OffsetDateTime.now(), JSON)
     }
 
     def restoreBookstoreDataAnchor(anchorNumber) {
@@ -99,6 +116,12 @@ abstract class FunctionalSpecBase extends CpsIntegrationSpecBase {
         cpsAnchorService.deleteAnchor(FUNCTIONAL_TEST_DATASPACE_1, anchorName)
         cpsAnchorService.createAnchor(FUNCTIONAL_TEST_DATASPACE_1, BOOKSTORE_SCHEMA_SET, anchorName)
         cpsDataService.saveData(FUNCTIONAL_TEST_DATASPACE_1, anchorName, bookstoreJsonData.replace('Easons', 'Easons-'+anchorNumber.toString()), OffsetDateTime.now())
+    }
+
+    def restoreCopyOfSourceAnchor() {
+        cpsAnchorService.deleteAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4)
+        cpsAnchorService.createAnchor(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_SCHEMA_SET, BOOKSTORE_ANCHOR_4)
+        cpsDataService.saveData(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4, bookstoreJsonData.replace('Easons', 'Easons-1'), OffsetDateTime.now())
     }
 
     def restoreBookstoreXmlDataAnchor(anchorNumber) {
