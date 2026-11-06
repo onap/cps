@@ -20,6 +20,8 @@
 
 package org.onap.cps.ri
 
+import org.onap.cps.api.exceptions.AnchorNotFoundException
+
 import static org.onap.cps.api.parameters.PaginationOption.NO_PAGINATION
 
 import com.fasterxml.jackson.databind.ObjectMapper
@@ -135,6 +137,123 @@ class CpsDataPersistenceServiceImplSpec extends Specification {
             assert thrown.message == 'DataNode not found'
     }
 
+    def 'Batch update data node leaves with delta merges source and target leaves'() {
+        given: 'the fragment repository returns a fragment entity with existing attributes'
+            mockFragmentRepository.findByAnchorAndXpathIn(_, ['/test/xpath'] as Set) >> [
+                    new FragmentEntity(1, '/test/xpath', null, '{"title":"Matilda","price":20,"lang":"English"}', anchorEntity, [] as Set)
+            ]
+        when: 'batch update data node leaves with delta is invoked with a changed price, leaving lang untouched'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/test/xpath': ['title': 'Matilda', 'price': 20]],
+                    ['/test/xpath': ['title': 'Matilda', 'price': 25]])
+        then: 'the fragment is saved with the target leaf value applied and unrelated existing leaves preserved'
+            1 * mockFragmentRepository.saveAll({ fragmentEntities ->
+                def updatedAttributes = jsonObjectMapper.convertJsonString(fragmentEntities[0].attributes, Map)
+                assert updatedAttributes == ['title': 'Matilda', 'price': 25, 'lang': 'English']
+            })
+    }
+
+    def 'Batch update root leaves with delta and existing descendants'() {
+        given: 'a bookstore root with an existing book'
+            def bookFragment = new FragmentEntity(xpath: "/bookstore/book[@title='Matilda']",
+                    attributes: '{"title":"Matilda","price":20}', anchor: anchorEntity, childFragments: [] as Set)
+            def rootFragment = new FragmentEntity(xpath: '/bookstore', attributes: '{"name":"Easons"}',
+                    anchor: anchorEntity, childFragments: [bookFragment] as Set)
+            mockFragmentRepository.findByAnchorAndXpathIn(anchorEntity, ['/bookstore'] as Set) >> [rootFragment]
+        when: 'the delta updates the bookstore name'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/bookstore': ['name': 'Easons']], ['/bookstore': ['name': 'Waterstones']])
+        then: 'the root is saved with the target name and its original book unchanged'
+            1 * mockFragmentRepository.saveAll({ fragmentEntities ->
+                assert fragmentEntities.size() == 1
+                assert fragmentEntities[0].is(rootFragment)
+                assert jsonObjectMapper.convertJsonString(rootFragment.attributes, Map) == [name: 'Waterstones']
+                assert rootFragment.childFragments.size() == 1
+                assert rootFragment.childFragments.iterator().next().is(bookFragment)
+                assert bookFragment.attributes == '{"title":"Matilda","price":20}'
+            })
+    }
+
+    def 'Batch update data node leaves with delta removes a leaf that is absent from the target'() {
+        given: 'the fragment repository returns a fragment entity whose leaves match the delta source side'
+            mockFragmentRepository.findByAnchorAndXpathIn(_, ['/test/xpath'] as Set) >> [
+                    new FragmentEntity(1, '/test/xpath', null, '{"title":"Matilda","price":20,"lang":"English"}', anchorEntity, [] as Set)
+            ]
+        when: 'batch update data node leaves with delta removes the lang leaf and updates price'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/test/xpath': ['title': 'Matilda', 'price': 20, 'lang': 'English']],
+                    ['/test/xpath': ['title': 'Matilda', 'price': 25]])
+        then: 'the fragment is saved without the removed leaf'
+            1 * mockFragmentRepository.saveAll({ fragmentEntities ->
+                def updatedAttributes = jsonObjectMapper.convertJsonString(fragmentEntities[0].attributes, Map)
+                assert !updatedAttributes.containsKey('lang')
+                assert updatedAttributes['title'] == 'Matilda'
+                assert updatedAttributes['price'] == 25
+            })
+    }
+
+    def 'Batch update data node leaves with delta with every leaf removed'() {
+        given: 'the fragment repository returns a fragment entity with a single leaf'
+            mockFragmentRepository.findByAnchorAndXpathIn(_, ['/test/xpath'] as Set) >> [
+                    new FragmentEntity(1, '/test/xpath', null, '{"name":"Easons"}', anchorEntity, [] as Set)
+            ]
+        when: 'batch update data node leaves with delta removes that leaf'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName', ['/test/xpath': ['name': 'Easons']], [:])
+        then: 'the fragment is saved with an empty JSON object as attributes'
+            1 * mockFragmentRepository.saveAll({ fragmentEntities -> fragmentEntities[0].attributes == '{}' })
+    }
+
+    def 'Batch update data node leaves with delta with #scenario'() {
+        given: 'the fragment repository returns a fragment entity'
+            mockFragmentRepository.findByAnchorAndXpathIn(_, ['/test/xpath'] as Set) >> [
+                    new FragmentEntity(1, '/test/xpath', null, existingAttributes, anchorEntity, [] as Set)
+            ]
+        when: 'batch update data node leaves with delta removes the price leaf'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/test/xpath': ['title': 'Matilda', 'price': sourcePrice]], ['/test/xpath': ['title': 'Matilda']])
+        then: 'the fragment is saved with the expected leaves'
+            1 * mockFragmentRepository.saveAll({ fragmentEntities ->
+                jsonObjectMapper.convertJsonString(fragmentEntities[0].attributes, Map) == expectedLeaves
+            })
+        where: 'the following data was used'
+            scenario                            | existingAttributes    | sourcePrice || expectedLeaves
+            'the leaf has already been removed' | '{"title":"Matilda"}' | 20          || ['title': 'Matilda']
+            'the stored attributes are blank'   | ''                    | 20          || ['title': 'Matilda']
+            'the stored attributes are null'    | null                  | 20          || ['title': 'Matilda']
+    }
+
+    def 'Batch update data node leaves with delta fails when a fragment entity is not found'() {
+        given: 'the fragment repository returns no fragment entities for the requested xpath'
+            mockFragmentRepository.findByAnchorAndXpathIn(_, ['/test/xpath'] as Set) >> []
+        and: 'the fragment repository returns no fragments for list nodes'
+            mockFragmentRepository.findListByAnchorAndXpath(_, '/test/xpath') >> []
+        when: 'attempt to batch update data node leaves with delta'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/test/xpath': ['title': 'Matilda']], ['/test/xpath': ['title': 'Matilda']])
+        then: 'expected exception is thrown'
+            def thrown = thrown(DataNodeNotFoundExceptionBatch)
+            assert thrown.message == 'DataNode not found'
+    }
+
+    def 'Batch update data node leaves with delta and a partially missing batch'() {
+        given: 'one requested fragment exists and the other is missing'
+            def existingFragment = new FragmentEntity(xpath: '/test/xpath1', attributes: '{"price":20}',
+                    anchor: anchorEntity, childFragments: [] as Set)
+            mockFragmentRepository.findByAnchorAndXpathIn(anchorEntity, ['/test/xpath1', '/test/xpath2'] as Set) >>
+                    [existingFragment]
+            mockFragmentRepository.findListByAnchorAndXpath(anchorEntity, '/test/xpath2') >> []
+        when: 'the delta requests updates to both fragments'
+            objectUnderTest.batchUpdateDataLeavesWithDelta('dataspaceName', 'anchorName',
+                    ['/test/xpath1': [price: 20]], ['/test/xpath1': [price: 25], '/test/xpath2': [price: 30]])
+        then: 'only the missing xpath is reported'
+            def result = thrown(DataNodeNotFoundExceptionBatch)
+            assert result.notFoundXpaths == ['/test/xpath2'] as Set
+        and: 'the existing fragment is neither modified nor saved'
+            assert existingFragment.attributes == '{"price":20}'
+            0 * mockFragmentRepository.saveAll(_)
+            0 * mockFragmentRepository.save(_)
+    }
+
     def 'Handling of ObjectOptimisticLockingFailureException (caused by concurrent updates) during update data nodes and descendants.'() {
         given: 'the system can update one datanode and has two more datanodes that throw an exception while updating'
             def dataNodes = createDataNodesAndMockRepositoryMethodSupportingThem([
@@ -239,6 +358,23 @@ class CpsDataPersistenceServiceImplSpec extends Specification {
         and: 'each data node carries the name of its fetched anchor and dataspace'
             assert result.collect { it.anchorName } == ['anchor-1', 'anchor-1', 'anchor-2']
             assert result.every { it.dataspace == 'my-dataspace' }
+    }
+
+    def 'Query data nodes across anchors with missing anchor in repository.'() {
+        given: 'the fragment repository returns three fragments referencing two anchors'
+            mockFragmentRepository.findByDataspaceAndCpsPath(_, _, []) >> [
+                new FragmentEntity(1, '/xpath1', null, null, new AnchorEntity(id: 11), [] as Set),
+                new FragmentEntity(2, '/xpath2', null, null, new AnchorEntity(id: 11), [] as Set),
+                new FragmentEntity(3, '/xpath3', null, null, new AnchorEntity(id: 22), [] as Set)
+            ]
+        when: 'data nodes are queried but findAllById returns only one anchor (simulating deleted anchor or concurrent issue)'
+            def result = objectUnderTest.queryDataNodesAcrossAnchors('my-dataspace', '/xpath', FetchDescendantsOption.OMIT_DESCENDANTS, NO_PAGINATION)
+        then: 'the anchor repository returns only the first anchor (missing the second)'
+            1 * mockAnchorRepository.findAllById([11L, 22L] as Set) >> [
+                new AnchorEntity(id: 11, name: 'anchor-1', dataspace: new DataspaceEntity(name: 'my-dataspace'))
+            ]
+        and: 'expected exception is thrown'
+            thrown(AnchorNotFoundException)
     }
 
     def 'start session'() {

@@ -1,6 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2025 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -70,7 +71,9 @@ class DeltaReportExecutorSpec extends Specification {
     static def CREATE_JSON = '[{"action":"create","xpath":"/bookstore"}]'
     static def CREATE_LIST_JSON = '[{"action":"create","xpath":"/bookstore/categories[@code=\'1\']"}]'
     static def CREATE_PARENT_LIST_JSON = '[{"action":"create","xpath":"/bookstore-address[@bookstore-name=\'Easons\']"}]'
-    static def REPLACE_JSON = '[{"action":"replace","xpath":"/bookstore/categories[@code=\'1\']"}]'
+    static def REPLACE_JSON = '[{"action":"replace","xpath":"/bookstore/categories[@code=\'1\']","sourceData":{"categories":{"code":"1","name":"Children"}},"targetData":{"categories":{"code":"1","name":"Kids"}}}]'
+    static def REPLACE_JSON_NO_SOURCE_DATA = '[{"action":"replace","xpath":"/bookstore/categories[@code=\'1\']","targetData":{"categories":{"code":"1","name":"Kids"}}}]'
+    static def REPLACE_JSON_NO_TARGET_DATA = '[{"action":"replace","xpath":"/bookstore/categories[@code=\'1\']","sourceData":{"categories":{"code":"1","name":"Children"}}}]'
 
     static def REMOVE_XML = '<deltaReports><deltaReport><action>remove</action><xpath>/bookstore</xpath><sourceData><categories><code>1</code></categories></sourceData></deltaReport></deltaReports>'
     static def CREATE_XML = '<deltaReports><deltaReport><action>create</action><xpath>/bookstore</xpath><targetData><categories><code>1</code></categories></targetData></deltaReport></deltaReports>'
@@ -102,6 +105,85 @@ class DeltaReportExecutorSpec extends Specification {
             scenario | contentType | deltaReport
             'JSON'   | JSON        | REMOVE_JSON
             'XML'    | XML         | REMOVE_XML
+    }
+
+    def 'Perform delete operation with xpath of the deleted data node'() {
+        given: 'a remove entry whose xpath is that of the removed data node, as in ungrouped delta reports'
+            def sourceData = '{"categories":[{"code":"3","name":"Computing"}]}'
+            def deltaReportJson = '[{"action":"remove","xpath":"/bookstore/categories[@code=\'3\']","sourceData":' + sourceData + '}]'
+        and: 'data nodes built from the source data'
+            def dataNodes = [new DataNode(xpath: "/bookstore/categories[@code='3']")]
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'data nodes are built under the parent of the removed data node'
+            1 * mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', sourceData, JSON) >> dataNodes
+        and: 'the removed data node is deleted'
+            1 * mockCpsDataPersistenceService.deleteDataNodes(dataspaceName, ANCHOR_NAME_1, ["/bookstore/categories[@code='3']"])
+    }
+
+    def 'Perform delete operation with descendants of an already deleted data node'() {
+        given: 'an ungrouped delta report that removes a category and, separately, a book in that category'
+            def categoryData = '{"categories":[{"code":"3","name":"Computing"}]}'
+            def bookData = '{"books":[{"title":"Excel"}]}'
+            def deltaReportJson = '[{"action":"remove","xpath":"/bookstore/categories[@code=\'3\']","sourceData":' + categoryData + '},' +
+                '{"action":"remove","xpath":"/bookstore/categories[@code=\'3\']/books[@title=\'Excel\']","sourceData":' + bookData + '}]'
+        and: 'data nodes built from the source data of each entry'
+            mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', categoryData, JSON) >> [new DataNode(xpath: "/bookstore/categories[@code='3']")]
+            mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, "/bookstore/categories[@code='3']", bookData, JSON) >> [new DataNode(xpath: "/bookstore/categories[@code='3']/books[@title='Excel']")]
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'the category is deleted, which also deletes its books'
+            1 * mockCpsDataPersistenceService.deleteDataNodes(dataspaceName, ANCHOR_NAME_1, ["/bookstore/categories[@code='3']"])
+        and: 'the book is not deleted a second time'
+            0 * mockCpsDataPersistenceService.deleteDataNodes(dataspaceName, ANCHOR_NAME_1, ["/bookstore/categories[@code='3']/books[@title='Excel']"])
+    }
+
+    def 'Perform delete operation with data nodes in separate branches'() {
+        given: 'a delta report that removes two categories in separate entries'
+            def firstCategoryData = '{"categories":[{"code":"3"}]}'
+            def secondCategoryData = '{"categories":[{"code":"4"}]}'
+            def deltaReportJson = '[{"action":"remove","xpath":"/bookstore/categories[@code=\'3\']","sourceData":' + firstCategoryData + '},' +
+                '{"action":"remove","xpath":"/bookstore/categories[@code=\'4\']","sourceData":' + secondCategoryData + '}]'
+        and: 'data nodes built from the source data of each entry'
+            mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', firstCategoryData, JSON) >> [new DataNode(xpath: "/bookstore/categories[@code='3']")]
+            mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', secondCategoryData, JSON) >> [new DataNode(xpath: "/bookstore/categories[@code='4']")]
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'both categories are deleted'
+            1 * mockCpsDataPersistenceService.deleteDataNodes(dataspaceName, ANCHOR_NAME_1, ["/bookstore/categories[@code='3']"])
+            1 * mockCpsDataPersistenceService.deleteDataNodes(dataspaceName, ANCHOR_NAME_1, ["/bookstore/categories[@code='4']"])
+    }
+
+    def 'Perform create operation with xpath of the created data node for #scenario'() {
+        given: 'a create entry whose xpath is that of the created data node, as in ungrouped delta reports'
+            def deltaReportJson = '[{"action":"create","xpath":"' + xpath + '","targetData":' + targetData + '}]'
+        and: 'data nodes built from the target data'
+            def dataNodes = [new DataNode(xpath: '/some/xpath')]
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'data nodes are built under the parent of the created data node'
+            1 * mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, expectedParentXpath, targetData, JSON) >> dataNodes
+        and: 'the data nodes are added under that parent, or stored as top-level data nodes'
+            (expectedParentXpath == '/' ? 0 : 1) * mockCpsDataPersistenceService.addListElements(dataspaceName, ANCHOR_NAME_1, expectedParentXpath, dataNodes)
+            (expectedParentXpath == '/' ? 1 : 0) * mockCpsDataPersistenceService.storeDataNodes(dataspaceName, ANCHOR_NAME_1, dataNodes)
+        where: 'the following created data nodes were used'
+            scenario                      | xpath                                          | targetData                                             || expectedParentXpath
+            'a list element'              | "/bookstore/categories[@code='3']"             | '{"categories":[{"code":"3","name":"Computing"}]}'     || '/bookstore'
+            'a top-level container'       | '/bookstore'                                   | '{"bookstore":{"bookstore-name":"Easons"}}'            || '/'
+            'a key with a module prefix'  | '/bookstore'                                   | '{"stores:bookstore":{"bookstore-name":"Easons"}}'     || '/'
+            'a top-level list element'    | "/bookstore-address[@bookstore-name='Easons']" | '{"bookstore-address":[{"bookstore-name":"Easons"}]}'  || '/'
+    }
+
+    def 'Perform replace operation with only a removed leaf of a list element'() {
+        given: 'schema mocks for the bookstore model'
+            setupSchemaSetMocks('bookstore.yang')
+        and: 'a replace entry whose only change is a removed leaf, so only its source data has the list key'
+            def deltaReportJson = '[{"action":"replace","xpath":"/bookstore/categories[@code=\'1\']","sourceData":{"categories":[{"code":"1","name":"Children"}]}}]'
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTest.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'only the removed leaf is passed on for removal, not the list key'
+            1 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(dataspaceName, ANCHOR_NAME_1,
+                ["/bookstore/categories[@code='1']": ['name': 'Children']], [:])
     }
 
     def 'Perform create operation on existing data under an anchor using delta report to add a node with #scenario'() {
@@ -137,18 +219,108 @@ class DeltaReportExecutorSpec extends Specification {
 
     def 'Perform replace operation on existing data under an anchor using delta report'() {
         given: 'data nodes'
-            def dataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']",leaves: ['code': '1', 'name': 'Children'],childDataNodes: [new DataNode(xpath: "/bookstore/categories[@code='1']/books[@title='Matilda']",leaves: ['price': 30, 'title': 'Matilda'])])]
+            def dataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']",leaves: ['code': '1', 'name': 'Children'])]
         when: 'attempt to apply delta using the delta report'
             objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
         then: 'data nodes are built from the target data of delta report'
             mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', _, contentType) >> dataNodes
-        and: 'cps data service is invoked with expected parameters to update data nodes'
-            1 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, ANCHOR_NAME_1,{
-                dataNodesToBeStored -> dataNodesToBeStored*.xpath == dataNodes*.xpath && dataNodesToBeStored*.leaves == dataNodes*.leaves })
+        and: 'cps data service is invoked to update only the leaves, leaving unchanged leaves and child nodes as they are'
+            1 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(dataspaceName, ANCHOR_NAME_1,
+                ["/bookstore/categories[@code='1']": ['name': 'Children']],
+                ["/bookstore/categories[@code='1']": ['code': '1', 'name': 'Children']])
+        and: 'descendants are not replaced'
+            0 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(*_)
         where: 'following content tye and delta report was used'
             scenario | contentType | deltaReport
             'JSON'   | JSON        | REPLACE_JSON
             'XML'    | XML         | REPLACE_XML
+    }
+
+    def 'Perform replace operation via full delta report flow when #scenario is absent'() {
+        given: 'data nodes built from the available delta data'
+            def dataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: dataNodeLeaves)]
+        when: 'attempt to apply the delta report'
+            objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, JSON)
+        then: 'data nodes are built only from the present data'
+            1 * mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', dataToBuild, JSON) >> dataNodes
+        and: 'cps data service receives empty leaves for the absent source or target'
+            1 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(dataspaceName, ANCHOR_NAME_1,
+                sourceLeaves, targetLeaves)
+        where: 'source or target data may be absent from a replace report'
+            scenario        | deltaReport                 | dataToBuild                                      | dataNodeLeaves                || sourceLeaves                                              | targetLeaves
+            'source data'   | REPLACE_JSON_NO_SOURCE_DATA | '{"categories":{"code":"1","name":"Kids"}}'     | ['code': '1', 'name': 'Kids']  || [:]                                                       | ["/bookstore/categories[@code='1']": ['code': '1', 'name': 'Kids']]
+            'target data'   | REPLACE_JSON_NO_TARGET_DATA | '{"categories":{"code":"1","name":"Children"}}' | ['code': '1', 'name': 'Children'] || ["/bookstore/categories[@code='1']": ['name': 'Children']] | [:]
+    }
+
+     def 'Perform replace operation falls back to full subtree replace when the replace payload contains child data nodes with #scenario'() {
+         given: 'data nodes with a child data node, as would be built from a hand-written or grouped replace entry'
+             def dataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: ['code': '1', 'name': 'Children'],
+                 childDataNodes: [new DataNode(xpath: "/bookstore/categories[@code='1']/books[@title='Matilda']", leaves: ['title': 'Matilda'])])]
+         when: 'attempt to apply delta using the delta report'
+             objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
+         then: 'data nodes are built from the target data of delta report, including a child node'
+             mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', _, contentType) >> dataNodes
+         and: 'the old full subtree replace is used instead of the leaf-delta merge, so backward compatibility is kept'
+             1 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, ANCHOR_NAME_1, dataNodes)
+         and: 'the leaf-delta merge path is not used'
+             0 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(*_)
+         where: 'following content type and delta report was used'
+             scenario | contentType | deltaReport
+             'JSON'   | JSON        | REPLACE_JSON
+             'XML'    | XML         | REPLACE_XML
+     }
+
+     def 'Perform replace operation falls back to full subtree replace when only source data contains child nodes with #scenario'() {
+         given: 'source data nodes with a child data node and target data nodes without child nodes'
+             def sourceDataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: ['code': '1', 'name': 'Children'],
+                 childDataNodes: [new DataNode(xpath: "/bookstore/categories[@code='1']/books[@title='Matilda']", leaves: ['title': 'Matilda'])])]
+             def targetDataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: ['code': '1', 'name': 'Kids'])]
+         when: 'attempt to apply delta using the delta report'
+             objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
+         then: 'data nodes are built from both source and target data, source with children returned on first call'
+             mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', _, contentType) >>> [sourceDataNodes, targetDataNodes]
+         and: 'the full subtree replace is used when source has children'
+             1 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, ANCHOR_NAME_1, targetDataNodes)
+         and: 'the leaf-delta merge path is not used'
+             0 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(*_)
+         where: 'following content type and delta report was used'
+             scenario | contentType | deltaReport
+             'JSON'   | JSON        | REPLACE_JSON
+             'XML'    | XML         | REPLACE_XML
+     }
+
+     def 'Perform replace operation falls back to full subtree replace when only target data contains child nodes with #scenario'() {
+         given: 'source data nodes without child nodes and target data nodes with a child data node'
+             def sourceDataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: ['code': '1', 'name': 'Children'])]
+             def targetDataNodes = [new DataNode(xpath: "/bookstore/categories[@code='1']", leaves: ['code': '1', 'name': 'Kids'],
+                 childDataNodes: [new DataNode(xpath: "/bookstore/categories[@code='1']/books[@title='NewBook']", leaves: ['title': 'NewBook'])])]
+         when: 'attempt to apply delta using the delta report'
+             objectUnderTestWithMock.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
+         then: 'data nodes are built from both source and target data, target with children returned on second call'
+             mockDataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, '/bookstore', _, contentType) >>> [sourceDataNodes, targetDataNodes]
+         and: 'the full subtree replace is used when target has children'
+             1 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, ANCHOR_NAME_1, targetDataNodes)
+         and: 'the leaf-delta merge path is not used'
+             0 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(*_)
+         where: 'following content type and delta report was used'
+             scenario | contentType | deltaReport
+             'JSON'   | JSON        | REPLACE_JSON
+             'XML'    | XML         | REPLACE_XML
+     }
+
+    def 'Perform replace operation using delta report on a root node'() {
+        given: 'schema mocks for the bookstore model'
+            setupSchemaSetMocks('bookstore.yang')
+        and: 'a delta report with a replace action on the root node'
+            def deltaReportJson = '[{"action":"replace","xpath":"/bookstore","sourceData":{"bookstore":{"bookstore-name":"Source Bookstore"}},"targetData":{"bookstore":{"bookstore-name":"Target Bookstore"}}}]'
+        when: 'attempt to apply delta using the delta report'
+            objectUnderTest.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'only the leaves of the root node are updated, leaving child nodes as they are'
+            1 * mockCpsDataPersistenceService.batchUpdateDataLeavesWithDelta(dataspaceName, ANCHOR_NAME_1,
+                ['/bookstore': ['bookstore-name': 'Source Bookstore']],
+                ['/bookstore': ['bookstore-name': 'Target Bookstore']])
+        and: 'descendants are not replaced'
+            0 * mockCpsDataPersistenceService.updateDataNodesAndDescendants(*_)
     }
 
     def 'Batch operation using delta report rolls back in case of a semantically invalid Delta Report'() {

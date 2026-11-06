@@ -30,7 +30,10 @@ import static org.onap.cps.utils.XmlUtils.convertDataMapsToXml;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +44,7 @@ import org.onap.cps.api.exceptions.DataValidationException;
 import org.onap.cps.api.model.Anchor;
 import org.onap.cps.api.model.DataNode;
 import org.onap.cps.api.model.DeltaReport;
+import org.onap.cps.cpspath.parser.CpsPathQuery;
 import org.onap.cps.cpspath.parser.CpsPathUtil;
 import org.onap.cps.cpspath.parser.PathParsingException;
 import org.onap.cps.spi.CpsDataPersistenceService;
@@ -76,18 +80,25 @@ public class DeltaReportExecutor {
     public void applyChangesInDeltaReport(final String dataspaceName, final String anchorName,
                                           final String deltaReportAsString, final ContentType contentType) {
         final List<DeltaReport> deltaReports = parseDeltaReport(deltaReportAsString, contentType);
+        final Anchor anchor = cpsAnchorService.getAnchor(dataspaceName, anchorName);
+        final Collection<String> deletedXpaths = new ArrayList<>();
         for (final DeltaReport deltaReport : deltaReports) {
             final String xpath = validateXpath(deltaReport.getXpath());
             final String action = validateAction(deltaReport.getAction(), xpath);
             if (REPLACE_ACTION.equals(action)) {
-                final String dataForUpdate = serializeData(deltaReport.getTargetData(), contentType);
-                updateDataNodes(dataspaceName, anchorName, xpath, dataForUpdate, contentType);
+                final String sourceData = serializeDataIfPresent(deltaReport.getSourceData(), contentType);
+                final String targetData = serializeDataIfPresent(deltaReport.getTargetData(), contentType);
+                updateDataNodes(dataspaceName, anchorName, anchor, xpath, sourceData, targetData, contentType);
             } else if (REMOVE_ACTION.equals(action)) {
+                final String parentXpath = getParentXpathOfData(xpath, deltaReport.getSourceData());
                 final String dataForDelete = serializeData(deltaReport.getSourceData(), contentType);
-                deleteDataNodesUsingDelta(dataspaceName, anchorName, xpath, dataForDelete, contentType);
+                deleteDataNodesUsingDelta(dataspaceName, anchorName, anchor, parentXpath, dataForDelete,
+                    contentType, deletedXpaths);
             } else {
+                final String parentXpath = isRootListNodeXpath(xpath) ? ROOT_NODE_XPATH
+                    : getParentXpathOfData(xpath, deltaReport.getTargetData());
                 final String dataForCreate = serializeData(deltaReport.getTargetData(), contentType);
-                addDataNodesUsingDelta(dataspaceName, anchorName, xpath, dataForCreate, contentType);
+                addDataNodesUsingDelta(dataspaceName, anchorName, anchor, parentXpath, dataForCreate, contentType);
             }
         }
     }
@@ -105,42 +116,144 @@ public class DeltaReportExecutor {
                 : convertDataMapsToXml(dataFromDeltaReport);
     }
 
-    private void updateDataNodes(final String dataspaceName, final String anchorName, final String xpath,
-                                 final String updatedData, final ContentType contentType) {
+    private String serializeDataIfPresent(final Map<String, Serializable> dataFromDeltaReport,
+                                           final ContentType contentType) {
+        return (dataFromDeltaReport == null || dataFromDeltaReport.isEmpty()) ? null
+            : serializeData(dataFromDeltaReport, contentType);
+    }
+
+    private void    updateDataNodes(final String dataspaceName, final String anchorName, final Anchor anchor,
+                         final String xpath, final String sourceData, final String targetData,
+                         final ContentType contentType) {
         final String parentNodeXpath = CpsPathUtil.getNormalizedParentXpath(xpath);
-        final Collection<DataNode> dataNodesToUpdate =
-                createDataNodes(dataspaceName, anchorName, parentNodeXpath, updatedData, contentType);
-        cpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, anchorName, dataNodesToUpdate);
+        final String xpathToBuildNodes = parentNodeXpath.isEmpty() ? ROOT_NODE_XPATH : parentNodeXpath;
+        final boolean hasSourceData = sourceData != null && !sourceData.isBlank();
+        final boolean hasTargetData = targetData != null && !targetData.isBlank();
+
+        final Collection<DataNode> sourceDataNodes = hasSourceData
+                ? createDataNodes(anchor, xpathToBuildNodes, sourceData, contentType) : List.of();
+        final Collection<DataNode> targetDataNodes = hasTargetData
+                ? createDataNodes(anchor, xpathToBuildNodes, targetData, contentType) : List.of();
+
+        if (hasAnyChildDataNodes(sourceDataNodes) || hasAnyChildDataNodes(targetDataNodes)) {
+            cpsDataPersistenceService.updateDataNodesAndDescendants(dataspaceName, anchorName, targetDataNodes);
+            return;
+        }
+
+        cpsDataPersistenceService.batchUpdateDataLeavesWithDelta(dataspaceName, anchorName,
+                toLeavesWithoutListKeysPerXpath(sourceDataNodes), toLeavesPerXpath(targetDataNodes));
     }
 
-    private void deleteDataNodesUsingDelta(final String dataspaceName, final String anchorName, final String xpath,
-                                           final String dataToDelete, final ContentType contentType) {
-        final Collection<DataNode> dataNodesToDelete = createDataNodes(dataspaceName, anchorName,
-                xpath, dataToDelete, contentType);
-        final Collection<String> xpathsToDelete = dataNodesToDelete.stream().map(DataNode::getXpath).toList();
-        cpsDataPersistenceService.deleteDataNodes(dataspaceName, anchorName, xpathsToDelete);
+    private static boolean hasAnyChildDataNodes(final Collection<DataNode> dataNodes) {
+        return dataNodes.stream().anyMatch(dataNode -> !dataNode.getChildDataNodes().isEmpty());
     }
 
-    private void addDataNodesUsingDelta(final String dataspaceName, final String anchorName, final String xpath,
-                                        final String dataToAdd, final ContentType contentType) {
-        final String xpathToAdd = isRootListNodeXpath(xpath) ? CpsPathUtil.ROOT_NODE_XPATH : xpath;
-        final Collection<DataNode> dataNodesToAdd = createDataNodes(dataspaceName, anchorName,
-                                                                     xpathToAdd, dataToAdd, contentType);
-        if (ROOT_NODE_XPATH.equals(xpathToAdd)) {
+    /**
+     * Returns the leaves per xpath without the list key leaves. A list key identifies its data node, so it is never
+     * removed, also when the delta report only includes it in the source data.
+     */
+    private static Map<String, Map<String, Serializable>> toLeavesWithoutListKeysPerXpath(
+                                                                            final Collection<DataNode> dataNodes) {
+        final Map<String, Map<String, Serializable>> leavesPerXpath =
+                LinkedHashMap.newLinkedHashMap(dataNodes.size());
+        for (final DataNode dataNode : dataNodes) {
+            final Map<String, Serializable> leaves = new HashMap<>(dataNode.getLeaves());
+            final CpsPathQuery cpsPathQuery = CpsPathUtil.getCpsPathQuery(dataNode.getXpath());
+            if (cpsPathQuery.isPathToListElement()) {
+                for (final CpsPathQuery.LeafCondition leafCondition : cpsPathQuery.getLeafConditions()) {
+                    leaves.remove(leafCondition.name());
+                }
+            }
+            leavesPerXpath.put(dataNode.getXpath(), leaves);
+        }
+        return leavesPerXpath;
+    }
+
+    private static Map<String, Map<String, Serializable>> toLeavesPerXpath(final Collection<DataNode> dataNodes) {
+        final Map<String, Map<String, Serializable>> leavesPerXpath =
+                LinkedHashMap.newLinkedHashMap(dataNodes.size());
+        for (final DataNode dataNode : dataNodes) {
+            leavesPerXpath.put(dataNode.getXpath(), dataNode.getLeaves());
+        }
+        return leavesPerXpath;
+    }
+
+    /**
+     * Deletes the data nodes described by a 'remove' entry. Ungrouped reports have a separate 'remove' entry for
+     * each descendant of a removed data node; those descendants are already deleted together with their ancestor,
+     * so they are skipped.
+     */
+    private void deleteDataNodesUsingDelta(final String dataspaceName, final String anchorName, final Anchor anchor,
+                                           final String parentXpath, final String dataToDelete,
+                                           final ContentType contentType, final Collection<String> deletedXpaths) {
+        final Collection<DataNode> dataNodesToDelete = createDataNodes(anchor, parentXpath, dataToDelete, contentType);
+        final Collection<String> xpathsToDelete = new ArrayList<>(dataNodesToDelete.size());
+        for (final DataNode dataNodeToDelete : dataNodesToDelete) {
+            if (!isDescendantOfDeletedDataNode(dataNodeToDelete.getXpath(), deletedXpaths)) {
+                xpathsToDelete.add(dataNodeToDelete.getXpath());
+            }
+        }
+        if (!xpathsToDelete.isEmpty()) {
+            cpsDataPersistenceService.deleteDataNodes(dataspaceName, anchorName, xpathsToDelete);
+            deletedXpaths.addAll(xpathsToDelete);
+        }
+    }
+
+    private static boolean isDescendantOfDeletedDataNode(final String xpath, final Collection<String> deletedXpaths) {
+        for (final String deletedXpath : deletedXpaths) {
+            if (xpath.startsWith(deletedXpath + "/")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void addDataNodesUsingDelta(final String dataspaceName, final String anchorName, final Anchor anchor,
+                                        final String parentXpath, final String dataToAdd,
+                                        final ContentType contentType) {
+        final Collection<DataNode> dataNodesToAdd = createDataNodes(anchor, parentXpath, dataToAdd, contentType);
+        if (ROOT_NODE_XPATH.equals(parentXpath)) {
             cpsDataPersistenceService.storeDataNodes(dataspaceName, anchorName, dataNodesToAdd);
         } else {
-            cpsDataPersistenceService.addListElements(dataspaceName, anchorName, xpathToAdd, dataNodesToAdd);
+            cpsDataPersistenceService.addListElements(dataspaceName, anchorName, parentXpath, dataNodesToAdd);
         }
+    }
+
+    /**
+     * Returns the xpath of the parent under which the data of a 'create' or 'remove' entry must be built.
+     * Grouped reports give the xpath of the parent of the data, except for top-level data nodes.
+     * Ungrouped reports, and top-level data nodes in grouped reports, give the xpath of the data node itself:
+     * that is the case when the data contains the data node named by the last part of the xpath.
+     */
+    private static String getParentXpathOfData(final String xpath, final Map<String, Serializable> data) {
+        if (containsDataNodeNamedInXpath(xpath, data)) {
+            final String parentXpath = CpsPathUtil.getNormalizedParentXpath(xpath);
+            return parentXpath.isEmpty() ? ROOT_NODE_XPATH : parentXpath;
+        }
+        return xpath;
+    }
+
+    private static boolean containsDataNodeNamedInXpath(final String xpath, final Map<String, Serializable> data) {
+        if (data == null) {
+            return false;
+        }
+        final List<String> nodeNamesInXpath = CpsPathUtil.getXpathNodeIdSequence(xpath);
+        final String lastNodeNameInXpath = nodeNamesInXpath.get(nodeNamesInXpath.size() - 1);
+        for (final String dataNodeName : data.keySet()) {
+            final String dataNodeNameWithoutPrefix = dataNodeName.substring(dataNodeName.indexOf(':') + 1);
+            if (lastNodeNameInXpath.equals(dataNodeNameWithoutPrefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private boolean isRootListNodeXpath(final String xpath) {
         return CpsPathUtil.getNormalizedParentXpath(xpath).isEmpty() && CpsPathUtil.isPathToListElement(xpath);
     }
 
-    private Collection<DataNode> createDataNodes(final String dataspaceName, final String anchorName,
-                                                 final String xpath, final String nodeData,
+    private Collection<DataNode> createDataNodes(final Anchor anchor, final String xpath, final String nodeData,
                                                  final ContentType contentType) {
-        final Anchor anchor = cpsAnchorService.getAnchor(dataspaceName, anchorName);
         return dataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor, xpath, nodeData, contentType);
     }
 

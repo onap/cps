@@ -118,7 +118,6 @@ class DataNodeFactorySpec extends Specification {
 
     def 'Create data nodes using anchor, parent node xpath and #scenario string'() {
         given:'parent node xpath, json string and schema set for given anchor and dataspace references test-tree model'
-            def parentXpath = '/test-tree'
             setupSchemaSetMocks('test-tree.yang')
         when: 'attempt to create data nodes'
             def dataNodes = objectUnderTest.createDataNodesWithAnchorParentXpathAndNodeData(anchor, parentXpath, nodeData, contentType)
@@ -127,10 +126,11 @@ class DataNodeFactorySpec extends Specification {
         and: 'data nodes have expected xpaths'
             dataNodes[0].getXpath() == expectedXpath
         where: 'the following data was used'
-            scenario | nodeData                                                                                     | contentType      || expectedXpath
-            'JSON'   | '{"branch": [{"name": "A"}]}'                                                                | ContentType.JSON || "/test-tree/branch[@name='A']"
-            // TODO CPS-3257: XML support needs fixing for latest YangTools version
-            'XML'    | '<test-tree xmlns="org:onap:cps:test:test-tree"><branch><name>A</name></branch></test-tree>' | ContentType.XML  || "/test-tree/branch[@name='A']"
+            scenario              | parentXpath   | nodeData                                                                                     | contentType      || expectedXpath
+            'JSON'                | '/test-tree'  | '{"branch": [{"name": "A"}]}'                                                                | ContentType.JSON || "/test-tree/branch[@name='A']"
+            'JSON with root xpath'| '/'           | '{"test-tree": {"branch": [{"name": "A"}]}}'                                                 | ContentType.JSON || "/test-tree"
+        // TODO CPS-3257: XML support needs fixing for latest YangTools version
+            'XML'                 | '/test-tree'  | '<test-tree xmlns="org:onap:cps:test:test-tree"><branch><name>A</name></branch></test-tree>' | ContentType.XML  || "/test-tree/branch[@name='A']"
     }
 
     def 'Create data nodes using anchor, parent node xpath and invalid #scenario string'() {
