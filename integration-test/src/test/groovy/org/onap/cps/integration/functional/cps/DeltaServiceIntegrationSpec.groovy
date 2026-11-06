@@ -222,6 +222,53 @@ class DeltaServiceIntegrationSpec extends FunctionalSpecBase {
         'empty json payload with non-root node xpath'  | FUNCTIONAL_TEST_DATASPACE_3 | BOOKSTORE_ANCHOR_3    | '/bookstore' | ''            || DataValidationException
     }
 
+    def 'Apply changes in delta report for root replacement between anchors with different root node names: #scenario'() {
+        given: 'the delta report between the anchors, as generated, in json format'
+            def deltaReport = objectUnderTest.getDeltaByDataspaceAndAnchors(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, BOOKSTORE_ANCHOR_8, '/', INCLUDE_ALL_DESCENDANTS, grouping)
+            def deltaReportAsJson = jsonObjectMapper.asJsonString(deltaReport)
+        when: 'the delta report is applied to the source anchor'
+            objectUnderTest.applyChangesInDeltaReport(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, deltaReportAsJson, JSON)
+        then: 'the root leaf and the book price are updated'
+            def bookstore = cpsDataService.getDataNodes(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, '/bookstore', INCLUDE_ALL_DESCENDANTS).first()
+            assert bookstore.leaves['bookstore-name'] == 'Target Bookstore'
+            def book = cpsDataService.getDataNodes(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_7, "/bookstore/categories[@code='1']/books[@title='Matilda']", INCLUDE_ALL_DESCENDANTS).first()
+            assert book.leaves['price'] == 25
+        and: 'unchanged leaves and child nodes are not removed'
+            assert book.leaves['lang'] == 'English'
+            assert bookstore.childDataNodes*.xpath.containsAll([
+                "/bookstore/categories[@code='1']",
+                "/bookstore/categories[@code='2']"
+            ])
+        and: 'regenerating the delta between the (now aligned) anchors yields no further changes'
+            def deltaAfterApply = objectUnderTest.getDeltaByDataspaceAndAnchors(FUNCTIONAL_TEST_DATASPACE_3,
+                BOOKSTORE_ANCHOR_7, BOOKSTORE_ANCHOR_8, '/', INCLUDE_ALL_DESCENDANTS, grouping)
+            assert deltaAfterApply.isEmpty()
+        cleanup: 'restore the source anchor to its original state'
+            restoreRootReplacementSourceAnchor()
+        where:'the following delta report formats are used'
+            scenario    | grouping
+            'ungrouped' | false
+            'grouped'   | true
+    }
+
+    def 'Apply changes in delta report with #scenario delta report'() {
+        given: 'a delta report between the source anchor and the anchor with changed data, including a different root name and book prices'
+            def deltaReport = objectUnderTest.getDeltaByDataspaceAndAnchors(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_3, BOOKSTORE_ANCHOR_5, '/', INCLUDE_ALL_DESCENDANTS, grouping)
+        when: 'the delta report is applied, unchanged, to the copy of the source anchor'
+            objectUnderTest.applyChangesInDeltaReport(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4, jsonObjectMapper.asJsonString(deltaReport), JSON)
+        then: 'the copy has the root name and book price of the anchor with changed data'
+            assert cpsDataService.getDataNodes(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4, '/bookstore', OMIT_DESCENDANTS)[0].leaves['bookstore-name'] == 'Crossword Bookstores'
+            assert cpsDataService.getDataNodes(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4, "/bookstore/categories[@code='1']/books[@title='Matilda']", OMIT_DESCENDANTS)[0].leaves['price'] == 200
+        and: 'there is no delta left between the copy and the anchor with changed data'
+            assert objectUnderTest.getDeltaByDataspaceAndAnchors(FUNCTIONAL_TEST_DATASPACE_3, BOOKSTORE_ANCHOR_4, BOOKSTORE_ANCHOR_5, '/', INCLUDE_ALL_DESCENDANTS, NO_GROUPING).isEmpty()
+        cleanup: 'restore the copy of the source anchor'
+            restoreCopyOfSourceAnchor()
+        where: 'the following delta report formats are used'
+            scenario    | grouping
+            'grouped'   | true
+            'ungrouped' | false
+    }
+
     def getDeltaReportEntities(List<DeltaReport> deltaReport) {
         def xpaths = []
         def action = []

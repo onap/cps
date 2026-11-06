@@ -47,6 +47,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.onap.cps.api.exceptions.AlreadyDefinedException;
+import org.onap.cps.api.exceptions.AnchorNotFoundException;
 import org.onap.cps.api.exceptions.ConcurrencyException;
 import org.onap.cps.api.exceptions.CpsAdminException;
 import org.onap.cps.api.exceptions.CpsPathException;
@@ -145,6 +146,51 @@ public class CpsDataPersistenceServiceImpl implements CpsDataPersistenceService 
     }
 
     @Override
+    public void batchUpdateDataLeavesWithDelta(final String dataspaceName, final String anchorName,
+                                               final Map<String, Map<String, Serializable>> sourceLeavesPerXPath,
+                                               final Map<String, Map<String, Serializable>> targetLeavesPerXPath) {
+        final AnchorEntity anchorEntity = getAnchorEntity(dataspaceName, anchorName);
+        final Set<String> xpathsOfUpdatedLeaves = new HashSet<>(sourceLeavesPerXPath.keySet());
+        xpathsOfUpdatedLeaves.addAll(targetLeavesPerXPath.keySet());
+        final Collection<FragmentEntity> fragmentEntities = getFragmentEntities(anchorEntity, xpathsOfUpdatedLeaves);
+        final Set<String> missingXpaths = new HashSet<>(xpathsOfUpdatedLeaves);
+        for (final FragmentEntity fragmentEntity : fragmentEntities) {
+            missingXpaths.remove(fragmentEntity.getXpath());
+        }
+        if (!missingXpaths.isEmpty()) {
+            throw new DataNodeNotFoundExceptionBatch(dataspaceName, anchorName, missingXpaths);
+        }
+        for (final FragmentEntity fragmentEntity : fragmentEntities) {
+            final Map<String, Serializable> sourceLeaves =
+                sourceLeavesPerXPath.getOrDefault(fragmentEntity.getXpath(), Collections.emptyMap());
+            final Map<String, Serializable> targetLeaves =
+                targetLeavesPerXPath.getOrDefault(fragmentEntity.getXpath(), Collections.emptyMap());
+            final Map<String, Serializable> updatedLeaves = getLeavesFromAttributes(fragmentEntity.getAttributes());
+            for (final String sourceLeafName : sourceLeaves.keySet()) {
+                if (!targetLeaves.containsKey(sourceLeafName)) {
+                    updatedLeaves.remove(sourceLeafName);
+                }
+            }
+            updatedLeaves.putAll(targetLeaves);
+            fragmentEntity.setAttributes(jsonObjectMapper.asJsonString(updatedLeaves));
+        }
+
+        try {
+            fragmentRepository.saveAll(fragmentEntities);
+        } catch (final ObjectOptimisticLockingFailureException objectOptimisticLockingFailureException) {
+            retryUpdateDataNodesIndividually(anchorEntity, fragmentEntities);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Serializable> getLeavesFromAttributes(final String attributesAsString) {
+        if (attributesAsString == null || attributesAsString.isBlank()) {
+            return new HashMap<>();
+        }
+        return jsonObjectMapper.convertJsonString(attributesAsString, Map.class);
+    }
+
+    @Override
     public DataNodeOperation updateDataNodesAndDescendants(final String dataspaceName, final String anchorName,
                                                            final Collection<DataNode> updatedDataNodes) {
         return replaceDataNodesAndDescendants(dataspaceName, anchorName, updatedDataNodes,
@@ -205,17 +251,12 @@ public class CpsDataPersistenceServiceImpl implements CpsDataPersistenceService 
         }
         final Collection<FragmentEntity> fragmentEntities =
                 fragmentRepository.findByDataspaceAndCpsPath(dataspaceEntity, cpsPathQuery, anchorIds);
-        setFetchedAnchorsOnFragments(fragmentEntities);
+        // otherwise toDataNode initialises each lazy anchor (and its dataspace) with its own query and session
+        replaceAnchorProxiesWithFetchedAnchors(fragmentEntities);
         return createDataNodesFromFragmentEntities(fetchDescendantsOption, fragmentEntities);
     }
 
-    /**
-     * Resolves the lazily-loaded anchor on each fragment with a single query, so that building data nodes
-     * does not trigger a separate lazy load (anchor + dataspace) per anchor.
-     *
-     * @param fragmentEntities fragments whose anchors need to be resolved
-     */
-    private void setFetchedAnchorsOnFragments(final Collection<FragmentEntity> fragmentEntities) {
+    private void replaceAnchorProxiesWithFetchedAnchors(final Collection<FragmentEntity> fragmentEntities) {
         final Set<Long> anchorIds = new HashSet<>();
         for (final FragmentEntity fragmentEntity : fragmentEntities) {
             anchorIds.add(fragmentEntity.getAnchor().getId());
@@ -225,7 +266,12 @@ public class CpsDataPersistenceServiceImpl implements CpsDataPersistenceService 
             anchorEntityPerId.put(anchorEntity.getId(), anchorEntity);
         }
         for (final FragmentEntity fragmentEntity : fragmentEntities) {
-            fragmentEntity.setAnchor(anchorEntityPerId.get(fragmentEntity.getAnchor().getId()));
+            final AnchorEntity fetchedAnchor = anchorEntityPerId.get(fragmentEntity.getAnchor().getId());
+            if (fetchedAnchor == null) {
+                throw new AnchorNotFoundException("Anchor with id: " + fragmentEntity.getAnchor().getId()
+                    + " not found.", "Dataspace: " + fragmentEntity.getAnchor().getDataspace());
+            }
+            fragmentEntity.setAnchor(fetchedAnchor);
         }
     }
 
@@ -709,16 +755,20 @@ public class CpsDataPersistenceServiceImpl implements CpsDataPersistenceService 
 
     @SuppressWarnings("unchecked")
     private String mergeLeaves(final Map<String, Serializable> updateLeaves, final String currentLeavesAsString) {
-        Map<String, Serializable> currentLeavesAsMap = new HashMap<>();
-        if (currentLeavesAsString != null) {
-            currentLeavesAsMap = jsonObjectMapper.convertJsonString(currentLeavesAsString, Map.class);
-            currentLeavesAsMap.putAll(updateLeaves);
-        }
-
-        if (currentLeavesAsMap.isEmpty()) {
+        if (currentLeavesAsString == null) {
             return "";
         }
-        return jsonObjectMapper.asJsonString(currentLeavesAsMap);
+        final Map<String, Serializable> currentLeavesAsMap =
+                jsonObjectMapper.convertJsonString(currentLeavesAsString, Map.class);
+        final Map<String, Serializable> mergedLeaves = mergeLeaves(currentLeavesAsMap, updateLeaves);
+        return mergedLeaves.isEmpty() ? "" : jsonObjectMapper.asJsonString(mergedLeaves);
+    }
+
+    private static Map<String, Serializable> mergeLeaves(final Map<String, Serializable> existingLeaves,
+                                                          final Map<String, Serializable> updatedLeaves) {
+        final Map<String, Serializable> mergedLeaves = new HashMap<>(existingLeaves);
+        mergedLeaves.putAll(updatedLeaves);
+        return mergedLeaves;
     }
 
     private void copyAttributesFromNewDataNode(final FragmentEntity existingFragmentEntity,
