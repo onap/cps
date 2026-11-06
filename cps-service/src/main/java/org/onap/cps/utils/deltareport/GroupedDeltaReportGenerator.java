@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.onap.cps.api.model.DataNode;
 import org.onap.cps.api.model.DeltaReport;
+import org.onap.cps.cpspath.parser.CpsPathQuery;
 import org.onap.cps.cpspath.parser.CpsPathUtil;
 import org.onap.cps.impl.DeltaReportBuilder;
 import org.springframework.stereotype.Service;
@@ -144,7 +145,15 @@ public class GroupedDeltaReportGenerator {
     private static String getXpathForDeltaReport(final Collection<DataNode> dataNodes) {
         final String firstNodeXpath = dataNodes.iterator().next().getXpath();
         final String parentNodeXpath = CpsPathUtil.getNormalizedParentXpath(firstNodeXpath);
-        return parentNodeXpath.isEmpty() ? firstNodeXpath : parentNodeXpath;
+        if (parentNodeXpath.isEmpty()) {
+            return getListXpathWithoutKeys(firstNodeXpath);
+        }
+        return parentNodeXpath;
+    }
+
+    private static String getListXpathWithoutKeys(final String xpath) {
+        final CpsPathQuery cpsPathQuery = CpsPathUtil.getCpsPathQuery(xpath);
+        return cpsPathQuery.isPathToListElement() ? cpsPathQuery.getXpathPrefix() : xpath;
     }
 
     private static Collection<DataNode> getDataNodesForDeltaReport(final Collection<DataNode> dataNodes,
