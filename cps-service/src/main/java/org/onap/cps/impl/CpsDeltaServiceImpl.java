@@ -141,7 +141,7 @@ public class CpsDeltaServiceImpl implements CpsDeltaService {
                     deltaReportAsString, contentType);
         } catch (final DataIntegrityViolationException dataIntegrityViolationException) {
             throw new DataInUseException("Duplicate key error",
-                dataIntegrityViolationException.getRootCause().getMessage());
+                dataIntegrityViolationException.getMostSpecificCause().getMessage());
         }
     }
 
