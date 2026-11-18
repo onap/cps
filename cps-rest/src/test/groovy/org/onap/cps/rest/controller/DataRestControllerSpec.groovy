@@ -33,6 +33,7 @@ import org.spockframework.spring.SpringBean
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.MockMvc
 import spock.lang.Shared
@@ -50,6 +51,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request
 
 @WebMvcTest(DataRestController)
 class DataRestControllerSpec extends Specification {
@@ -92,6 +94,64 @@ class DataRestControllerSpec extends Specification {
         dataNodeBaseEndpointV1 = "$basePath/v1/dataspaces/$dataspaceName"
         dataNodeBaseEndpointV2 = "$basePath/v2/dataspaces/$dataspaceName"
         dataNodeBaseEndpointV3 = "$basePath/v3/dataspaces/$dataspaceName"
+    }
+
+    def 'V2 mutation response for #scenario.'() {
+        given: 'a service outcome for node replacement'
+            mockCpsDataService.updateDataNodeAndDescendants(*_) >> dataNodeOperation
+        when: 'the mutation is requested'
+            def response = mvc.perform(request(httpMethod, "$dataNodeBaseEndpointV2/anchors/$anchorName/$resource")
+                .contentType(contentType)
+                .content(requestBody)
+                .param('xpath', '/')).andReturn().response
+        then: 'the response has the expected status and no representation'
+            response.status == expectedStatus.value()
+            response.contentAsByteArray.length == 0
+            response.getHeader('Content-Type') == null
+        where:
+            scenario                         | httpMethod       | resource     | dataNodeOperation || expectedStatus        | contentType       | requestBody
+            'create node'                    | HttpMethod.POST  | 'nodes'      | null              || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'create by replacement'          | HttpMethod.PUT   | 'nodes'      | CREATE            || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'replace node'                   | HttpMethod.PUT   | 'nodes'      | REPLACE           || HttpStatus.NO_CONTENT | APPLICATION_JSON  | requestBodyJson
+            'update node'                    | HttpMethod.PUT   | 'nodes'      | UPDATE            || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'update leaves'                  | HttpMethod.PATCH | 'nodes'      | null              || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'replace list content'           | HttpMethod.PUT   | 'list-nodes' | null              || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'add list elements'              | HttpMethod.POST  | 'list-nodes' | null              || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'create node with XML'           | HttpMethod.POST  | 'nodes'      | null              || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+            'create by replacement with XML' | HttpMethod.PUT   | 'nodes'      | CREATE            || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+            'replace node with XML'          | HttpMethod.PUT   | 'nodes'      | REPLACE           || HttpStatus.NO_CONTENT | APPLICATION_XML   | requestBodyXml
+            'update node with XML'           | HttpMethod.PUT   | 'nodes'      | UPDATE            || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'update leaves with XML'         | HttpMethod.PATCH | 'nodes'      | null              || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'replace list content with XML'  | HttpMethod.PUT   | 'list-nodes' | null              || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'add list elements with XML'     | HttpMethod.POST  | 'list-nodes' | null              || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+    }
+
+    def 'V2 dry-run mutation for #scenario.'() {
+        when: 'the mutation is requested in validation-only mode'
+            def response = mvc.perform(request(httpMethod, "$dataNodeBaseEndpointV2/anchors/$anchorName/$resource")
+                .contentType(contentType)
+                .content(requestBody)
+                .param('xpath', '/')
+                .param('dry-run', 'true')).andReturn().response
+        then: 'only validation is performed'
+            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', expectedData, expectedContentType)
+            0 * mockCpsDataService._
+        and: 'the response is empty and has no content type'
+            response.status == HttpStatus.OK.value()
+            response.contentAsByteArray.length == 0
+            response.getHeader('Content-Type') == null
+        where:
+            scenario                        | httpMethod       | resource     | contentType       | requestBody     | expectedContentType | expectedData
+            'create node'                   | HttpMethod.POST  | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'replace node'                  | HttpMethod.PUT   | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'update leaves'                 | HttpMethod.PATCH | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'replace list content'          | HttpMethod.PUT   | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'add list elements'             | HttpMethod.POST  | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'create node with XML'          | HttpMethod.POST  | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'replace node with XML'         | HttpMethod.PUT   | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'update leaves with XML'        | HttpMethod.PATCH | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'replace list content with XML' | HttpMethod.PUT   | 'list-nodes' | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'add list elements with XML'    | HttpMethod.POST  | 'list-nodes' | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
     }
 
     def 'Create a node: #scenario.'() {
