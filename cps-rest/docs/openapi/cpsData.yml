@@ -51,8 +51,10 @@ listElementByDataspaceAndAnchor:
             dataSample:
               $ref: 'components.yml#/components/examples/dataSampleXml'
     responses:
+      '200':
+        $ref: 'components.yml#/components/responses/OkNoContent'
       '201':
-        $ref: 'components.yml#/components/responses/Created'
+        $ref: 'components.yml#/components/responses/CreatedV2'
       '400':
         $ref: 'components.yml#/components/responses/BadRequest'
       '403':
@@ -92,7 +94,7 @@ listElementByDataspaceAndAnchor:
               $ref: 'components.yml#/components/examples/dataSampleXml'
     responses:
       '200':
-        $ref: 'components.yml#/components/responses/Ok'
+        $ref: 'components.yml#/components/responses/OkNoContent'
       '400':
         $ref: 'components.yml#/components/responses/BadRequest'
       '403':
@@ -133,8 +135,10 @@ nodesByDataspaceAndAnchor:
             dataSample:
               $ref: 'components.yml#/components/examples/dataSampleXml'
     responses:
+      '200':
+        $ref: 'components.yml#/components/responses/OkNoContent'
       '201':
-        $ref: 'components.yml#/components/responses/Created'
+        $ref: 'components.yml#/components/responses/CreatedV2'
       '400':
         $ref: 'components.yml#/components/responses/BadRequest'
       '403':
@@ -177,7 +181,7 @@ nodesByDataspaceAndAnchor:
               $ref: 'components.yml#/components/examples/dataSampleXml'
     responses:
       '200':
-        $ref: 'components.yml#/components/responses/Ok'
+        $ref: 'components.yml#/components/responses/OkNoContent'
       '400':
         $ref: 'components.yml#/components/responses/BadRequest'
       '403':
@@ -238,9 +242,9 @@ nodesByDataspaceAndAnchor:
               $ref: 'components.yml#/components/examples/dataSampleXml'
     responses:
       '200':
-        $ref: 'components.yml#/components/responses/Ok'
+        $ref: 'components.yml#/components/responses/OkNoContent'
       '201':
-        $ref: 'components.yml#/components/responses/Created'
+        $ref: 'components.yml#/components/responses/CreatedV2'
       '204':
         $ref: 'components.yml#/components/responses/NoContent'
       '400':
