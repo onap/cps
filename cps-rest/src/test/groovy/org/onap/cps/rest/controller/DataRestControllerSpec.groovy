@@ -33,6 +33,7 @@ import org.spockframework.spring.SpringBean
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.MockMvc
 import spock.lang.Shared
@@ -50,6 +51,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request
 
 @WebMvcTest(DataRestController)
 class DataRestControllerSpec extends Specification {
@@ -92,6 +94,69 @@ class DataRestControllerSpec extends Specification {
         dataNodeBaseEndpointV1 = "$basePath/v1/dataspaces/$dataspaceName"
         dataNodeBaseEndpointV2 = "$basePath/v2/dataspaces/$dataspaceName"
         dataNodeBaseEndpointV3 = "$basePath/v3/dataspaces/$dataspaceName"
+    }
+
+    def 'V2 mutation response for #scenario.'() {
+        given: 'a service outcome for the requested mutation'
+            mockCpsDataService.updateDataNodeAndDescendants(*_) >> dataNodeOperation
+        when: 'the mutation is requested'
+            def response = mvc.perform(request(httpMethod, "$dataNodeBaseEndpointV2/anchors/$anchorName/$resource")
+                .contentType(contentType)
+                .content(requestBody)
+                .param('xpath', '/')).andReturn().response
+        then: 'the response has the expected status and no representation'
+            assert response.status == expectedStatus.value()
+            assert response.contentAsByteArray.length == 0
+            assert response.getHeader('Content-Type') == null
+        where: 'the following parameters are used'
+            scenario                         | httpMethod       | resource     | dataNodeOperation || expectedStatus        | contentType       | requestBody
+            'create node'                    | HttpMethod.POST  | 'nodes'      | null              || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'create by replacement'          | HttpMethod.PUT   | 'nodes'      | CREATE            || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'replace node'                   | HttpMethod.PUT   | 'nodes'      | REPLACE           || HttpStatus.NO_CONTENT | APPLICATION_JSON  | requestBodyJson
+            'update node'                    | HttpMethod.PUT   | 'nodes'      | UPDATE            || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'update leaves'                  | HttpMethod.PATCH | 'nodes'      | null              || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'replace list content'           | HttpMethod.PUT   | 'list-nodes' | null              || HttpStatus.OK         | APPLICATION_JSON  | requestBodyJson
+            'add list elements'              | HttpMethod.POST  | 'list-nodes' | null              || HttpStatus.CREATED    | APPLICATION_JSON  | requestBodyJson
+            'create node with XML'           | HttpMethod.POST  | 'nodes'      | null              || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+            'create by replacement with XML' | HttpMethod.PUT   | 'nodes'      | CREATE            || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+            'replace node with XML'          | HttpMethod.PUT   | 'nodes'      | REPLACE           || HttpStatus.NO_CONTENT | APPLICATION_XML   | requestBodyXml
+            'update node with XML'           | HttpMethod.PUT   | 'nodes'      | UPDATE            || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'update leaves with XML'         | HttpMethod.PATCH | 'nodes'      | null              || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'replace list content with XML'  | HttpMethod.PUT   | 'list-nodes' | null              || HttpStatus.OK         | APPLICATION_XML   | requestBodyXml
+            'add list elements with XML'     | HttpMethod.POST  | 'list-nodes' | null              || HttpStatus.CREATED    | APPLICATION_XML   | requestBodyXml
+    }
+
+    def 'Dry-run mutation for #scenario.'() {
+        when: 'the mutation is requested in validation-only mode'
+            def response = mvc.perform(request(httpMethod, "$basePath/$version/dataspaces/$dataspaceName/anchors/$anchorName/$resource")
+                .contentType(contentType)
+                .content(requestBody)
+                .param('xpath', '/')
+                .param('dry-run', 'true')).andReturn().response
+        then: 'only validation is performed'
+            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', expectedData, expectedContentType)
+            0 * mockCpsDataService._
+        and: 'the response is empty and has no content type'
+            assert response.status == HttpStatus.OK.value()
+            assert response.contentAsByteArray.length == 0
+            assert response.getHeader('Content-Type') == null
+        where: 'the following parameters are used'
+            scenario                           | version | httpMethod       | resource     | contentType       | requestBody     | expectedContentType | expectedData
+            'V1 create node'                   | 'v1'    | HttpMethod.POST  | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V1 replace node'                  | 'v1'    | HttpMethod.PUT   | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V1 update leaves'                 | 'v1'    | HttpMethod.PATCH | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V1 replace list content'          | 'v1'    | HttpMethod.PUT   | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V1 add list elements'             | 'v1'    | HttpMethod.POST  | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 create node'                   | 'v2'    | HttpMethod.POST  | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 replace node'                  | 'v2'    | HttpMethod.PUT   | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 update leaves'                 | 'v2'    | HttpMethod.PATCH | 'nodes'      | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 replace list content'          | 'v2'    | HttpMethod.PUT   | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 add list elements'             | 'v2'    | HttpMethod.POST  | 'list-nodes' | APPLICATION_JSON  | requestBodyJson | ContentType.JSON    | expectedJsonData
+            'V2 create node with XML'          | 'v2'    | HttpMethod.POST  | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'V2 replace node with XML'         | 'v2'    | HttpMethod.PUT   | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'V2 update leaves with XML'        | 'v2'    | HttpMethod.PATCH | 'nodes'      | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'V2 replace list content with XML' | 'v2'    | HttpMethod.PUT   | 'list-nodes' | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
+            'V2 add list elements with XML'    | 'v2'    | HttpMethod.POST  | 'list-nodes' | APPLICATION_XML   | requestBodyXml  | ContentType.XML     | expectedXmlData
     }
 
     def 'Create a node: #scenario.'() {
@@ -139,27 +204,6 @@ class DataRestControllerSpec extends Specification {
             'with observed-timestamp JSON'    | '2021-03-03T23:59:59.999-0400' | APPLICATION_JSON | requestBodyJson || 1                | HttpStatus.CREATED     | expectedJsonData | ContentType.JSON
             'with observed-timestamp XML'     | '2021-03-03T23:59:59.999-0400' | APPLICATION_XML  | requestBodyXml  || 1                | HttpStatus.CREATED     | expectedXmlData  | ContentType.XML
             'with invalid observed-timestamp' | 'invalid'                      | APPLICATION_JSON | requestBodyJson || 0                | HttpStatus.BAD_REQUEST | expectedJsonData | ContentType.JSON
-    }
-
-    def 'Validate data using create a node API.'() {
-        given: 'an endpoint to create a node'
-            def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/nodes"
-            def parentNodeXpath = '/'
-        and: 'dryRunEnabled flag is set to true'
-            def dryRunEnabled = 'true'
-        when: 'post is invoked with json data and dry-run flag enabled'
-            def response =
-                mvc.perform(
-                    post(endpoint)
-                        .contentType(APPLICATION_JSON)
-                        .param('xpath', parentNodeXpath)
-                        .param('dry-run', dryRunEnabled)
-                        .content(requestBodyJson)
-                ).andReturn().response
-        then: 'a 200 OK response is returned'
-            response.status == HttpStatus.OK.value()
-        then: 'the cps data service was called with correct parameters'
-            1 * mockCpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, requestBodyJson, ContentType.JSON)
     }
 
     def 'Create a child node #scenario.'() {
@@ -239,26 +283,6 @@ class DataRestControllerSpec extends Specification {
             'Content type XML with observed-timestamp'          | '2021-03-03T23:59:59.999-0400' | APPLICATION_XML  | requestBodyXml  || 1                | HttpStatus.CREATED     | expectedXmlData  | ContentType.XML
             'Content type XML without observed-timestamp'       | null                           | APPLICATION_XML  | requestBodyXml  || 1                | HttpStatus.CREATED     | expectedXmlData  | ContentType.XML
             'Content type XML with invalid observed-timestamp'  | 'invalid'                      | APPLICATION_XML  | requestBodyXml  || 0                | HttpStatus.BAD_REQUEST | expectedXmlData  | ContentType.XML
-    }
-
-    def 'Validate data using Save list elements API'() {
-        given: 'endpoint to save list elements'
-            def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/list-nodes"
-        and: 'dryRunEnabled flag is set to true'
-            def dryRunEnabled = 'true'
-        when: 'post request is performed'
-            def response =
-                mvc.perform(
-                    post(endpoint)
-                        .contentType(APPLICATION_JSON)
-                        .param('xpath', '/')
-                        .content(requestBodyJson)
-                        .param('dry-run', dryRunEnabled)
-                ).andReturn().response
-        then: 'a 200 OK response is returned'
-            response.status == HttpStatus.OK.value()
-        then: 'the cps data service was called with correct parameters'
-            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', requestBodyJson, ContentType.JSON)
     }
 
     def 'Get data nodes [V1] with #scenario.'() {
@@ -378,26 +402,6 @@ class DataRestControllerSpec extends Specification {
             'with invalid observed-timestamp' | 'invalid'                      || 0                | HttpStatus.BAD_REQUEST
     }
 
-    def 'Validate data using Update a node API.'() {
-        given: 'endpoint to update a node leaves'
-            def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/nodes"
-        and: 'dryRunEnabled flag is set to true'
-            def dryRunEnabled = 'true'
-        when: 'patch request is performed'
-            def response =
-                mvc.perform(
-                    patch(endpoint)
-                        .contentType(APPLICATION_JSON)
-                        .content(requestBodyJson)
-                        .param('xpath', '/')
-                        .param('dry-run', dryRunEnabled)
-                ).andReturn().response
-        then: 'a 200 OK response is returned'
-            response.status == HttpStatus.OK.value()
-        then: 'the cps data service was called with correct parameters'
-            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', requestBodyJson, ContentType.JSON)
-    }
-
     def 'Replace data node tree: #scenario.'() {
         given: 'endpoint to replace node'
             def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/nodes"
@@ -424,25 +428,6 @@ class DataRestControllerSpec extends Specification {
             'XML parent node is replaced'   | '/some/xpath' | APPLICATION_XML  || '/some/xpath'         | requestBodyXml  | expectedXmlData  | ContentType.XML     | REPLACE           | HttpStatus.NO_CONTENT
     }
 
-    def 'Validate data using Replace data node API.'() {
-        given: 'endpoint to replace node'
-            def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/nodes"
-        and: 'dryRunEnabled flag is set to true'
-            def dryRunEnabled = 'true'
-        when: 'put request is performed'
-            def response =
-                mvc.perform(
-                    put(endpoint)
-                        .contentType(APPLICATION_JSON)
-                        .content(requestBodyJson)
-                        .param('xpath', '/')
-                        .param('dry-run', dryRunEnabled)
-                ).andReturn().response
-        then: 'a 200 OK response is returned'
-            response.status == HttpStatus.OK.value()
-        then: 'the cps data service was called with correct parameters'
-            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', requestBodyJson, ContentType.JSON)
-    }
 
     def 'Update data node and descendants with observedTimestamp.'() {
         given: 'endpoint to replace node'
@@ -507,26 +492,6 @@ class DataRestControllerSpec extends Specification {
             'with observed-timestamp'         | '2021-03-03T23:59:59.999-0400' || 1                | HttpStatus.OK
             'without observed-timestamp'      | null                           || 1                | HttpStatus.OK
             'with invalid observed-timestamp' | 'invalid'                      || 0                | HttpStatus.BAD_REQUEST
-    }
-
-    def 'Validate data using Replace list content API.'() {
-        given: 'endpoint to replace list-nodes'
-            def endpoint = "$dataNodeBaseEndpointV1/anchors/$anchorName/list-nodes"
-        and: 'dryRunEnabled flag is set to true'
-            def dryRunEnabled = 'true'
-        when: 'put request is performed'
-            def response =
-                mvc.perform(
-                    put(endpoint)
-                        .contentType(APPLICATION_JSON)
-                        .param('xpath', '/')
-                        .content(requestBodyJson)
-                        .param('dry-run', dryRunEnabled)
-                ).andReturn().response
-        then: 'a 200 OK response is returned'
-            response.status == HttpStatus.OK.value()
-        then: 'the cps data service was called with correct parameters'
-            1 * mockCpsDataService.validateData(dataspaceName, anchorName, '/', requestBodyJson, ContentType.JSON)
     }
 
     def 'Delete list element #scenario.'() {
