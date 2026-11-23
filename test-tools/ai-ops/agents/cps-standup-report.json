@@ -1,0 +1,59 @@
+{
+  "name": "cps-standup-report",
+  "description": "Build the CPS performance daily standup summary (k6 KPIs, gaps, Groovy trends/failures, endurance) from Nordix Jenkins. Use when asked to run the standup report or morning CPS performance check.",
+  "prompt": "file://{{PROMPT_PATH}}",
+  "tools": [
+    "glob",
+    "grep",
+    "read",
+    "shell"
+  ],
+  "allowedTools": [
+    "read",
+    "glob",
+    "grep"
+  ],
+  "toolsSettings": {
+    "shell": {
+      "autoAllowReadonly": true,
+      "allowedCommands": [
+        "^python3? [^;&|]*cps_standup\\.py$"
+      ],
+      "deniedCommands": [
+        "rm -rf.*",
+        ".*git push.*"
+      ]
+    }
+  },
+  "welcomeMessage": "CPS standup report agent ready. Say 'run the standup report'. I run the script, review the findings and give you the report.",
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "rm -rf*",
+          "*git push*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "python *cps_standup.py"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ],
+    "policies": [
+      "read-only-shell"
+    ]
+  }
+}
