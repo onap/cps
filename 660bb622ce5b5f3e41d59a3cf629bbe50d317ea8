@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4fb31250_f4f0428c",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-11-30T16:39:38Z",
+      "side": 1,
+      "message": "We could, given this is likely only to be done once every 2 years (at best) I think its fine as is",
+      "parentUuid": "48db9d4c_36a70afb",
+      "range": {
+        "startLine": 181,
+        "startChar": 40,
+        "endLine": 181,
+        "endChar": 84
+      },
+      "revId": "660bb622ce5b5f3e41d59a3cf629bbe50d317ea8",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bbdcc027_f8d592e8",
         "filename": "provmns-api/src/main/generated-java/org/onap/cps/ncmp/provmns/model/ClassNameIdPatchDefaultResponse.java",
         "patchSetId": 2
@@ -37,6 +61,30 @@
       "writtenOn": "2026-11-30T16:22:22Z",
       "side": 1,
       "message": "all these @Generated stamps is purposely added right?",
+      "range": {
+        "startLine": 47,
+        "startChar": 0,
+        "endLine": 47,
+        "endChar": 166
+      },
+      "revId": "660bb622ce5b5f3e41d59a3cf629bbe50d317ea8",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd517ade_da053dc9",
+        "filename": "provmns-api/src/main/generated-java/org/onap/cps/ncmp/provmns/model/ClassNameIdPatchDefaultResponse.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-11-30T16:39:38Z",
+      "side": 1,
+      "message": "Its added by the spring generator, they can be removed but I think its better if they are left so there\u0027s no ambiguity",
+      "parentUuid": "bbdcc027_f8d592e8",
       "range": {
         "startLine": 47,
         "startChar": 0,
