@@ -34,20 +34,25 @@
 
     <!--
         This module is part of the regular aggregator build and compiles normally.
-        Hand-written sources are in src/main/java/. Generated sources are only produced
-        when the generate-provmns-api profile is explicitly activated (requires network).
+        Hand-written sources are in src/main/java/.
+        Pre-generated sources are in src/main/pre-generated-sources/. They are committed to git.
+        They are in a separate directory so that the checkstyle checks on src/main/java/ do not
+        run on pre-generated code.
 
-        To regenerate sources from the upstream spec:
+        To regenerate the sources from the upstream spec (requires network):
             mvn generate-sources -Pgenerate-provmns-api -pl provmns-api
+        Then commit the changed files in src/main/pre-generated-sources/.
     -->
 
     <properties>
-        <!-- ProvMnS lib JAR version. Update when regenerating from a new spec. -->
-        <provmns.lib.version>18.6.0</provmns.lib.version>
         <!-- ProvMnS spec version tag (3GPP TS28532). Update when regenerating. -->
         <provmns.spec.version>Rel18_SA110</provmns.spec.version>
         <provmns.spec.url>https://forge.3gpp.org/rep/sa5/MnS/-/raw/Tag_${provmns.spec.version}/OpenAPI/TS28532_ProvMnS.yaml</provmns.spec.url>
-        <provmns.generated.sources>${project.build.directory}/generated-sources/openapi</provmns.generated.sources>
+        <provmns.pregenerated.sources>${project.build.directory}/generated-sources/openapi</provmns.pregenerated.sources>
+        <provmns.committed.sources>${project.basedir}/src/main/pre-generated-sources</provmns.committed.sources>
+        <!-- Pre-generated code: no Sonar analysis and no coverage. Jacoco excludes the model package in cps-parent. -->
+        <sonar.exclusions>src/main/pre-generated-sources/**</sonar.exclusions>
+        <sonar.coverage.exclusions>src/main/pre-generated-sources/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>
@@ -87,50 +92,26 @@
             <artifactId>jakarta.annotation-api</artifactId>
             <scope>provided</scope>
         </dependency>
-        <dependency>
-            <groupId>${project.groupId}</groupId>
-            <artifactId>${project.artifactId}</artifactId>
-            <version>${provmns.lib.version}</version>
-            <scope>compile</scope>
-        </dependency>
     </dependencies>
-
-    <repositories>
-        <repository>
-            <id>provmns-api-local-repo</id>
-            <url>file://${project.basedir}/local-repo</url>
-        </repository>
-    </repositories>
 
     <build>
         <plugins>
-            <!--
-                Merges the pre-built generated-only JAR from local-repo with the hand-written compiled classes
-                into the final JAR during the compile phase. The hand-written classes (Resource,
-                ClassNameIdGetDataNodeSelectorParameter) override any stale versions from the lib JAR.
-                This writes to target/ only: the JAR in local-repo is a committed build input and must
-                not be modified by a build. Regenerate it with -Pgenerate-provmns-api when the spec changes.
-            -->
+            <!-- Adds the committed pre-generated sources as an extra source root. -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-antrun-plugin</artifactId>
-                <version>3.1.0</version>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
                 <executions>
-                    <!-- Merges generated classes from local-repo lib JAR with hand-written compiled classes into the final JAR -->
                     <execution>
-                        <id>merge-lib-jar</id>
-                        <phase>compile</phase>
-                        <goals><goal>run</goal></goals>
+                        <id>add-provmns-generated-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
                         <configuration>
-                            <target>
-                                <jar destfile="${project.build.outputDirectory}/../provmns-api-merged.jar">
-                                    <zipfileset src="${project.basedir}/local-repo/org/onap/cps/provmns-api/${provmns.lib.version}/provmns-api-${provmns.lib.version}.jar"
-                                                excludes="**/Resource.class,**/ClassNameIdGetDataNodeSelectorParameter.class"/>
-                                    <fileset dir="${project.build.outputDirectory}"/>
-                                </jar>
-                                <unzip src="${project.build.outputDirectory}/../provmns-api-merged.jar"
-                                       dest="${project.build.outputDirectory}" overwrite="true"/>
-                            </target>
+                            <sources>
+                                <source>${provmns.committed.sources}</source>
+                            </sources>
                         </configuration>
                     </execution>
                 </executions>
@@ -142,7 +123,8 @@
         <!--
             Run this profile manually to (re)generate sources from the upstream 3GPP spec:
                 mvn generate-sources -Pgenerate-provmns-api -pl provmns-api
-            Then build and deploy the JAR. Do NOT commit the generated sources.
+            The profile generates all models in target/, then copies only the models that CPS uses
+            to src/main/pre-generated-sources/. Commit the copied files.
         -->
         <profile>
             <id>generate-provmns-api</id>
@@ -162,7 +144,7 @@
                                 <configuration>
                                     <inputSpec>${provmns.spec.url}</inputSpec>
                                     <generatorName>spring</generatorName>
-                                    <output>${project.build.directory}/generated-sources/openapi</output>
+                                    <output>${provmns.pregenerated.sources}</output>
                                     <invokerPackage>org.onap.cps.ncmp.provmns.controller</invokerPackage>
                                     <modelPackage>org.onap.cps.ncmp.provmns.model</modelPackage>
                                     <apiPackage>org.onap.cps.ncmp.provmns.api</apiPackage>
@@ -188,36 +170,36 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
                         <executions>
                             <execution>
-                                <id>compile-and-package-generated-classes</id>
+                                <id>copy-required-generated-classes-only</id>
                                 <phase>generate-sources</phase>
                                 <goals><goal>run</goal></goals>
                                 <configuration>
                                     <target>
-                                        <mkdir dir="${project.build.directory}/provmns-classes"/>
-                                        <javac srcdir="${provmns.generated.sources}/src/main/java"
-                                               destdir="${project.build.directory}/provmns-classes"
-                                               includeantruntime="false"
-                                               source="21" target="21">
-                                            <include name="**/ClassNameIdPatchDefaultResponse.java"/>
-                                            <include name="**/ErrorResponseDefault.java"/>
-                                            <include name="**/ErrorResponseDefaultOtherProblemsInner.java"/>
-                                            <include name="**/ErrorResponseGet.java"/>
-                                            <include name="**/ErrorResponseGetOtherProblemsInner.java"/>
-                                            <include name="**/ErrorResponsePatch.java"/>
-                                            <include name="**/ErrorResponsePatchOtherProblemsInner.java"/>
-                                            <include name="**/PatchItem.java"/>
-                                            <include name="**/ResourceOneOf.java"/>
-                                            <include name="**/PatchOperation.java"/>
-                                            <include name="**/Scope.java"/>
-                                            <include name="**/ScopeType.java"/>
-                                            <compilerarg value="-sourcepath"/>
-                                            <compilerarg value=""/>
-                                            <classpath refid="maven.compile.classpath"/>
-                                        </javac>
-                                        <jar destfile="${project.basedir}/local-repo/org/onap/cps/provmns-api/${provmns.lib.version}/provmns-api-${provmns.lib.version}.jar"
-                                             basedir="${project.build.directory}/provmns-classes"/>
+                                        <delete dir="${provmns.committed.sources}"/>
+                                        <mkdir dir="${provmns.committed.sources}"/>
+                                        <!-- Copy only the models that CPS uses. Add the license header to each file. -->
+                                        <copy todir="${provmns.committed.sources}">
+                                            <fileset dir="${provmns.pregenerated.sources}/src/main/java">
+                                                <include name="**/ClassNameIdPatchDefaultResponse.java"/>
+                                                <include name="**/ErrorResponseDefault.java"/>
+                                                <include name="**/ErrorResponseDefaultOtherProblemsInner.java"/>
+                                                <include name="**/ErrorResponseGet.java"/>
+                                                <include name="**/ErrorResponseGetOtherProblemsInner.java"/>
+                                                <include name="**/ErrorResponsePatch.java"/>
+                                                <include name="**/ErrorResponsePatchOtherProblemsInner.java"/>
+                                                <include name="**/PatchItem.java"/>
+                                                <include name="**/ResourceOneOf.java"/>
+                                                <include name="**/PatchOperation.java"/>
+                                                <include name="**/Scope.java"/>
+                                                <include name="**/ScopeType.java"/>
+                                            </fileset>
+                                            <filterchain>
+                                                <concatfilter prepend="${project.basedir}/license-header-with-attribution.txt"/>
+                                            </filterchain>
+                                        </copy>
                                     </target>
                                 </configuration>
                             </execution>
