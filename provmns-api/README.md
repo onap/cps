@@ -22,13 +22,18 @@
 
 # provmns-api
 
-## Resolving provmns-api classes in IntelliJ
+This module holds the ProvMnS (3GPP TS28532) model classes that CPS uses.
 
-If IntelliJ cannot resolve classes from `provmns-api`, manually add the JAR to the project modules:
+- `src/main/java`: hand-written classes (`Resource`, `ClassNameIdGetDataNodeSelectorParameter`).
+- `src/main/generated-java`: generated classes. They are committed to git. Do not edit them by hand.
 
-1. Navigate to **File > Project Structure > Project Settings > Libraries**
-2. Scroll down to `Maven: org.onap.cps:provmns-api:18.6.0`
-3. Right-click and select **Add to Modules**
-4. Add `cps-ncmp-rest` , `cps-ncmp-service`, `integration-test` and `integration-test-with-auth` (use CTRL+click to select multiple)
+## Regenerating the classes
 
-> **Note:** A Maven reload (not a clean install) will reset these settings. Repeat the steps above if that happens.
+Do this when `provmns.spec.version` in `pom.xml` changes:
+
+1. Run `./provmns-api/generate.sh` (needs Java 21 and network access to forge.3gpp.org).
+2. The script generates all models, then copies only the 12 models that CPS uses to `src/main/generated-java`.
+3. Review and commit the changed files.
+
+To use another model, add its file name to the `copy` list in the `generate-provmns-api` profile in `pom.xml`
+and to `.openapi-generator-ignore`.

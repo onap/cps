@@ -17,12 +17,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # ============LICENSE_END=========================================================
 #
-# Regenerates the provmns-api JAR from the 3GPP TS28532 ProvMnS spec and
-# publishes it to local-repo. Run this script from the repo root when the
-# upstream spec version changes.
+# Regenerates the ProvMnS model sources from the 3GPP TS28532 ProvMnS spec and
+# copies the classes that CPS uses to provmns-api/src/main/generated-java.
+# Run this script when the upstream spec version changes, then commit the changed files.
 #
 # Prerequisites:
-#   - Java 17 (ensure JAVA_HOME points to Java 17 before running)
+#   - Java 21 (the same Java version as the rest of the project)
 #   - Network access to forge.3gpp.org
 #
 # Usage:
@@ -30,32 +30,18 @@
 
 set -e
 
-# Derive JAVA_HOME from the active java command so Maven uses the same JVM
-export JAVA_HOME=$(java -XshowSettings:property -version 2>&1 | awk '/java.home/{print $3}')
-
-if ! java -version 2>&1 | grep -q 'version "17'; then
-    echo "ERROR: Java 17 is required. Set JAVA_HOME to a Java 17 installation."
-    java -version 2>&1
-    exit 1
-fi
-
 # Absolute path to this script's directory (provmns-api/)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Absolute path to the repo root (parent of provmns-api/)
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-# Extract the ProvMnS spec version from the module pom.xml (provmns.lib.version property)
-PROVMNS_SPEC_VERSION=$(mvn help:evaluate -Dexpression=provmns.lib.version -q -DforceStdout -f "$SCRIPT_DIR/pom.xml")
 
 echo ">>> Cleaning previous build artifacts..."
 rm -rf "$SCRIPT_DIR/target"
-rm -f "$SCRIPT_DIR/local-repo/org/onap/cps/provmns-api/${PROVMNS_SPEC_VERSION}/provmns-api-${PROVMNS_SPEC_VERSION}.jar"
 
-echo ">>> Step 1: Generating sources from 3GPP spec and compiling to local-repo (version: $PROVMNS_SPEC_VERSION)..."
+echo ">>> Generating sources from 3GPP spec and copying the used classes..."
 mvn generate-sources -Pgenerate-provmns-api -pl provmns-api -f "$REPO_ROOT/pom.xml"
 
-echo ">>> Step 2: Building and installing merged JAR..."
-mvn install -pl provmns-api -f "$REPO_ROOT/pom.xml"
-
 echo ""
-echo ">>> Done. JAR file created at:"
-echo "    provmns-api/local-repo/org/onap/cps/provmns-api/${PROVMNS_SPEC_VERSION}/provmns-api-${PROVMNS_SPEC_VERSION}.jar"
+echo ">>> Done. Generated sources are in:"
+echo "    provmns-api/src/main/generated-java"
+echo ">>> Review and commit the changed files."
