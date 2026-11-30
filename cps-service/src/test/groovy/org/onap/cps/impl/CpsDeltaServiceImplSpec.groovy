@@ -393,6 +393,19 @@ class CpsDeltaServiceImplSpec extends Specification {
             thrownException.message == 'Duplicate key error'
     }
 
+    def 'Apply changes in delta report when the DataIntegrityViolationException has no root cause'() {
+        given: 'delta report as JSON string and a DataIntegrityViolationException without a root cause'
+            def deltaReportJson = '[{"action":"create","xpath":"/bookstore"}]'
+            def dataIntegrityViolationException = new DataIntegrityViolationException('duplicate key error')
+        and: 'mock throws the exception without a root cause'
+            mockDeltaReportExecutor.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON) >> { throw dataIntegrityViolationException }
+        when: 'attempt to apply the delta report to the anchor'
+            objectUnderTest.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReportJson, JSON)
+        then: 'a DataInUseException is thrown (not a NullPointerException)'
+            def thrownException = thrown(DataInUseException)
+            thrownException.message == 'Duplicate key error'
+    }
+
     def setupSchemaSetMocks(yangResources) {
         def mockYangTextSchemaSourceSet = Mock(YangTextSchemaSourceSet)
         mockYangTextSchemaSourceSetCache.get(dataspaceName, schemaSetName) >> mockYangTextSchemaSourceSet
