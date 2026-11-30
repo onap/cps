@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a62f4146_f6f73ea6",
+        "filename": "postman-collections/CPS.postman_collection.json",
+        "patchSetId": 1
+      },
+      "lineNbr": 1014,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-11-30T14:28:47Z",
+      "side": 1,
+      "message": "NB: Given this is the general registration endpoint, this can probably be removed.",
+      "range": {
+        "startLine": 1014,
+        "startChar": 47,
+        "endLine": 1014,
+        "endChar": 83
+      },
+      "revId": "022e97da638999ec89de7b273d2d247703a1f564",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
