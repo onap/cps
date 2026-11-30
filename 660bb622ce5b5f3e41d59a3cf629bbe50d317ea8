@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "48db9d4c_36a70afb",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-11-30T16:22:22Z",
+      "side": 1,
+      "message": "should we not copy first ,maybe to a temp place, before deleting inase of failure partway of copying?",
+      "range": {
+        "startLine": 181,
+        "startChar": 40,
+        "endLine": 181,
+        "endChar": 84
+      },
+      "revId": "660bb622ce5b5f3e41d59a3cf629bbe50d317ea8",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bbdcc027_f8d592e8",
+        "filename": "provmns-api/src/main/generated-java/org/onap/cps/ncmp/provmns/model/ClassNameIdPatchDefaultResponse.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-11-30T16:22:22Z",
+      "side": 1,
+      "message": "all these @Generated stamps is purposely added right?",
+      "range": {
+        "startLine": 47,
+        "startChar": 0,
+        "endLine": 47,
+        "endChar": 166
+      },
+      "revId": "660bb622ce5b5f3e41d59a3cf629bbe50d317ea8",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
