@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- * Copyright (c) 2024-2025 OpenInfra Foundation Europe. All rights reserved.
+ * Copyright (c) 2024-2026 OpenInfra Foundation Europe. All rights reserved.
  * Modifications Copyright (C) 2024 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -43,6 +43,9 @@ import org.onap.cps.utils.JsonObjectMapper
 import spock.lang.Specification
 
 class CmSubscriptionPersistenceServiceSpec extends Specification {
+
+    static def valueWithQuotes = "'] | //subscription[@status='ACCEPTED"
+    static def escapedValue = "''] | //subscription[@status=''ACCEPTED"
 
     def jsonObjectMapper = new JsonObjectMapper(new ObjectMapper())
     def mockCpsQueryService = Mock(CpsQueryService)
@@ -214,5 +217,27 @@ class CmSubscriptionPersistenceServiceSpec extends Specification {
             objectUnderTest.updateCmSubscriptionStatus(myDataNodeSelector, status)
         then: 'data service method to update list of subscribers is called once'
             1 * mockCpsDataService.updateNodeLeaves('NCMP-Admin', 'cm-data-job-subscriptions', PARENT_NODE_XPATH, subscriptionDetailsAsJson, _, _)
+    }
+
+    def 'Subscription queries with single quotes in values.'() {
+        when: 'a method is called with a value that contains single quotes'
+            action.call(objectUnderTest)
+        then: 'the single quotes are doubled so the value stays inside the string literal of the query'
+            (1.._) * mockCpsQueryService.queryDataNodes('NCMP-Admin', 'cm-data-job-subscriptions', expectedQuery, OMIT_DESCENDANTS) >> []
+        where: 'the following methods are used'
+            scenario                         | action                                                  || expectedQuery
+            'check new subscription id'      | { it.isNewSubscriptionId(valueWithQuotes) }             || CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID.formatted(escapedValue)
+            'get subscription ids'           | { it.getSubscriptionIds(valueWithQuotes) }              || CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(escapedValue)
+            'get data node selectors'        | { it.getDataNodeSelectors(valueWithQuotes) }            || CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID.formatted(escapedValue)
+            'get inactive data node selectors' | { it.getInactiveDataNodeSelectors(valueWithQuotes) } || CPS_PATH_TEMPLATE_FOR_INACTIVE_SUBSCRIPTIONS.formatted(escapedValue)
+            'add subscription'               | { it.add('someId', valueWithQuotes) }                   || CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(escapedValue)
+            'delete subscription'            | { it.delete('someId', valueWithQuotes) }                || CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(escapedValue)
+    }
+
+    def 'Delete entire subscription with single quotes in data node selector.'() {
+        when: 'the entire subscription is deleted for a data node selector that contains single quotes'
+            objectUnderTest.deleteEntireSubscription(valueWithQuotes)
+        then: 'the single quotes are doubled so the value stays inside the string literal of the delete path'
+            1 * mockCpsDataService.deleteDataNode('NCMP-Admin', 'cm-data-job-subscriptions', CPS_PATH_FOR_SUBSCRIPTION_WITH_DATA_NODE_SELECTOR.formatted(escapedValue), _)
     }
 }
