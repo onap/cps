@@ -16,6 +16,63 @@
       "message": "Resolved",
       "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f73975c6_ae55e56a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-01T11:20:36Z",
+      "side": 1,
+      "message": "Small issue with XML",
+      "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4213c6c_49b9cce7",
+        "filename": "cps-rest/src/main/java/org/onap/cps/rest/controller/DataRestController.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-01T11:20:36Z",
+      "side": 1,
+      "message": "Question about this, is there a reason it only accepts JSON and not XML, in theory XML can reach this point as its accepted by the endpoint.",
+      "range": {
+        "startLine": 198,
+        "startChar": 20,
+        "endLine": 198,
+        "endChar": 36
+      },
+      "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "552fb6d9_c7528b16",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-01T11:20:36Z",
+      "side": 1,
+      "message": "These tests are just using json, if xml can be used it should be tested too",
+      "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
