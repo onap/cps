@@ -72,6 +72,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2d354e93_a60cc808",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-01T10:24:05Z",
+      "side": 1,
+      "message": "I now builds to a temp folder, finishes generation then overwrites/deletes the existing files",
+      "parentUuid": "bd939662_f35a4c1a",
+      "range": {
+        "startLine": 181,
+        "startChar": 40,
+        "endLine": 181,
+        "endChar": 84
+      },
+      "revId": "660bb622ce5b5f3e41d59a3cf629bbe50d317ea8",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bbdcc027_f8d592e8",
