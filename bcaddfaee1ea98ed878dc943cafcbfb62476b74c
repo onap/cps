@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71a1ab6e_2e8d939d",
+        "filename": "cps-ncmp-service/src/main/java/org/onap/cps/ncmp/impl/datajobs/subscription/utils/CmDataJobSubscriptionPersistenceService.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-01T14:12:38Z",
+      "side": 1,
+      "message": "NO needed Standard Java string.replace does the same",
+      "range": {
+        "startLine": 36,
+        "startChar": 32,
+        "endLine": 36,
+        "endChar": 43
+      },
+      "revId": "bcaddfaee1ea98ed878dc943cafcbfb62476b74c",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99d9516b_a5aaa7d4",
+        "filename": "cps-ncmp-service/src/main/java/org/onap/cps/ncmp/impl/datajobs/subscription/utils/CmDataJobSubscriptionPersistenceService.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 247,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-01T14:12:38Z",
+      "side": 1,
+      "message": "replace with return cpsPathTemplate.formatted(value.replace(\"\u0027\", \"\u0027\u0027\"));",
+      "range": {
+        "startLine": 247,
+        "startChar": 15,
+        "endLine": 247,
+        "endChar": 80
+      },
+      "revId": "bcaddfaee1ea98ed878dc943cafcbfb62476b74c",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66a96eba_3a5e3b8e",
+        "filename": "cps-ncmp-service/src/test/groovy/org/onap/cps/ncmp/impl/datajobs/subscription/utils/CmSubscriptionPersistenceServiceSpec.groovy",
+        "patchSetId": 2
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-01T14:12:38Z",
+      "side": 1,
+      "message": "use harcoded simpel values in tabel isntead, see sugegstion below",
+      "range": {
+        "startLine": 47,
+        "startChar": 3,
+        "endLine": 49,
+        "endChar": 0
+      },
+      "revId": "bcaddfaee1ea98ed878dc943cafcbfb62476b74c",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "21c18bad_6ab0ee32",
+        "filename": "cps-ncmp-service/src/test/groovy/org/onap/cps/ncmp/impl/datajobs/subscription/utils/CmSubscriptionPersistenceServiceSpec.groovy",
+        "patchSetId": 2
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-01T14:12:38Z",
+      "side": 1,
+      "message": "A simple value with one quote in it proves the escaping just as well and is much easier to check by eye. \n it.isNewSubscriptionId(\"my\u0027value\") || \"//subscription/dataJobId[text()\u003d\u0027my\u0027\u0027value\u0027]\"",
+      "range": {
+        "startLine": 228,
+        "startChar": 51,
+        "endLine": 228,
+        "endChar": 136
+      },
+      "revId": "bcaddfaee1ea98ed878dc943cafcbfb62476b74c",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
