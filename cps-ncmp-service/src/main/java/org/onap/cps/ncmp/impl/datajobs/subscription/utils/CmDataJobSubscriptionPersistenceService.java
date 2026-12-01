@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- *  Copyright (C) 2024-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2024-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2024 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.onap.cps.api.CpsDataService;
 import org.onap.cps.api.CpsQueryService;
 import org.onap.cps.api.model.DataNode;
@@ -85,7 +86,7 @@ public class CmDataJobSubscriptionPersistenceService {
      * @return true if subscriptionId is not used in active subscriptions, otherwise false
      */
     public boolean isNewSubscriptionId(final String subscriptionId) {
-        final String query = CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID.formatted(subscriptionId);
+        final String query = buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID, subscriptionId);
         return cpsQueryService.queryDataNodes(DATASPACE, ANCHOR,
                 query, OMIT_DESCENDANTS).isEmpty();
     }
@@ -98,7 +99,8 @@ public class CmDataJobSubscriptionPersistenceService {
      */
     @SuppressWarnings("unchecked")
     public Collection<String> getSubscriptionIds(final String dataNodeSelector) {
-        final String query = CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(dataNodeSelector);
+        final String query =
+                buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR, dataNodeSelector);
         final Collection<DataNode> existingNodes =
                 cpsQueryService.queryDataNodes(DATASPACE, ANCHOR,
                         query, OMIT_DESCENDANTS);
@@ -115,7 +117,7 @@ public class CmDataJobSubscriptionPersistenceService {
      * @return a list of dataNodeSelectors, or empty list if none found
      */
     public Collection<String> getDataNodeSelectors(final String subscriptionId) {
-        final String query = CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID.formatted(subscriptionId);
+        final String query = buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_SUBSCRIPTION_WITH_DATA_JOB_ID, subscriptionId);
         final Collection<DataNode> dataNodes =
                 cpsQueryService.queryDataNodes(DATASPACE, ANCHOR, query, OMIT_DESCENDANTS);
         final List<String> dataNodeSelectors = new ArrayList<>();
@@ -133,7 +135,8 @@ public class CmDataJobSubscriptionPersistenceService {
      * @param dataNodeSelector the target of the data job subscription
      */
     public void delete(final String subscriptionId, final String dataNodeSelector) {
-        final String query = CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(dataNodeSelector);
+        final String query =
+                buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR, dataNodeSelector);
         final Collection<DataNode> dataNodes =
                 cpsQueryService.queryDataNodes(DATASPACE, ANCHOR, query, OMIT_DESCENDANTS);
         final Collection<String> subscriptionIds = getSubscriptionIds(dataNodeSelector);
@@ -155,7 +158,7 @@ public class CmDataJobSubscriptionPersistenceService {
      * @param dataNodeSelector data node selector
      */
     public void deleteEntireSubscription(final String dataNodeSelector) {
-        final String query = CPS_PATH_FOR_SUBSCRIPTION_WITH_DATA_NODE_SELECTOR.formatted(dataNodeSelector);
+        final String query = buildEscapedCpsPath(CPS_PATH_FOR_SUBSCRIPTION_WITH_DATA_NODE_SELECTOR, dataNodeSelector);
         cpsDataService.deleteDataNode(DATASPACE, ANCHOR, query, OffsetDateTime.now());
     }
 
@@ -166,7 +169,7 @@ public class CmDataJobSubscriptionPersistenceService {
      * @return a list of data node selectors
      */
     public List<String> getInactiveDataNodeSelectors(final String subscriptionId) {
-        final String query = CPS_PATH_TEMPLATE_FOR_INACTIVE_SUBSCRIPTIONS.formatted(subscriptionId);
+        final String query = buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_INACTIVE_SUBSCRIPTIONS, subscriptionId);
         final Collection<DataNode> dataNodes = cpsQueryService.queryDataNodes(DATASPACE, ANCHOR, query,
                 OMIT_DESCENDANTS);
         final List<String> dataNodeSelectors = new ArrayList<>(dataNodes.size());
@@ -184,7 +187,8 @@ public class CmDataJobSubscriptionPersistenceService {
      * @param dataNodeSelector the target of the data job subscription
      */
     public void add(final String subscriptionId, final String dataNodeSelector) {
-        final String query = CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR.formatted(dataNodeSelector);
+        final String query =
+                buildEscapedCpsPath(CPS_PATH_TEMPLATE_FOR_SUBSCRIPTIONS_WITH_DATA_NODE_SELECTOR, dataNodeSelector);
         final Collection<DataNode> dataNodes = cpsQueryService.queryDataNodes(DATASPACE, ANCHOR, query,
                 OMIT_DESCENDANTS);
         if (dataNodes.isEmpty()) {
@@ -236,6 +240,11 @@ public class CmDataJobSubscriptionPersistenceService {
                     DATAJOB_ID_LEAF_NAME, (Serializable) subscriptionIds,
                     STATUS_LEAF_NAME, cmSubscriptionStatusName);
         return "{\"subscription\":[" + jsonObjectMapper.asJsonString(subscriptionDetailsAsMap) + "]}";
+    }
+
+    private static String buildEscapedCpsPath(final String cpsPathTemplate, final String value) {
+        // A single quote ends a cps path string literal, doubling it keeps the value inside the literal
+        return cpsPathTemplate.formatted(StringUtils.replace(value, "'", "''"));
     }
 
 }
