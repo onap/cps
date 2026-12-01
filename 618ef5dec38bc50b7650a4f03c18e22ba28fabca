@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0591ac3e_9737b6c6",
+        "filename": "cps-dependencies/pom.xml",
+        "patchSetId": 1
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-01T11:07:13Z",
+      "side": 1,
+      "message": "NB: For future reference, prefer a separate comment for each dependency is better for clarity and easier for future maintenance (adding and removing)",
+      "range": {
+        "startLine": 156,
+        "startChar": 12,
+        "endLine": 156,
+        "endChar": 114
+      },
+      "revId": "618ef5dec38bc50b7650a4f03c18e22ba28fabca",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
