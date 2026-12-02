@@ -18,6 +18,24 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "14cee301_4e01f192",
+        "filename": "provmns-api/license-header.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a0a7e162_03c255ff",
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "42d7d04e_05318240",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-01T15:11:28Z",
       "side": 1,
       "message": "remove this aprt",
+      "range": {
+        "startLine": 3,
+        "startChar": 52,
+        "endLine": 3,
+        "endChar": 72
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc7ee9aa_26ae344e",
+        "filename": "provmns-api/license-header.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "42d7d04e_05318240",
       "range": {
         "startLine": 3,
         "startChar": 52,
@@ -64,6 +106,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "01bfb512_504a0b86",
+        "filename": "provmns-api/license-header.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4d2ce905_0f30f408",
+      "range": {
+        "startLine": 19,
+        "startChar": 1,
+        "endLine": 19,
+        "endChar": 3
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4a020aa4_84cd45b7",
@@ -77,6 +143,30 @@
       "writtenOn": "2026-12-01T15:11:28Z",
       "side": 1,
       "message": "Use Pre-Generated consistently troughout...",
+      "range": {
+        "startLine": 38,
+        "startChar": 8,
+        "endLine": 38,
+        "endChar": 18
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c1bfd3b_96c493b9",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4a020aa4_84cd45b7",
       "range": {
         "startLine": 38,
         "startChar": 8,
@@ -110,6 +200,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "50e35bc0_381cebeb",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3e0bc3a7_f19be95f",
+      "range": {
+        "startLine": 51,
+        "startChar": 17,
+        "endLine": 51,
+        "endChar": 26
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7a928f3c_e9656b98",
@@ -123,6 +237,30 @@
       "writtenOn": "2026-12-01T15:11:28Z",
       "side": 1,
       "message": "no need for stagign/committed etc.\nNo need to check 12 files. If something went wrong the project will not compile!\nOld version of the (pre-generated) files will always be accessible in our Git Repo if needed..",
+      "range": {
+        "startLine": 52,
+        "startChar": 0,
+        "endLine": 55,
+        "endChar": 96
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ce06045_eea15e94",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7a928f3c_e9656b98",
       "range": {
         "startLine": 52,
         "startChar": 0,
@@ -156,6 +294,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6254a60e_7bd819a8",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 3
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "92e96406_77ef725f",
+      "range": {
+        "startLine": 180,
+        "startChar": 36,
+        "endLine": 180,
+        "endChar": 62
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d4b78d1a_4198ce7b",
@@ -169,6 +331,30 @@
       "writtenOn": "2026-12-01T15:11:28Z",
       "side": 1,
       "message": "see pervious comment on slapping our copyright on it...",
+      "range": {
+        "startLine": 3,
+        "startChar": 52,
+        "endLine": 3,
+        "endChar": 72
+      },
+      "revId": "35b66eb05e498b75229121d8af67d405bae0f458",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4a8b196_3893ae46",
+        "filename": "provmns-api/src/main/generated-java/org/onap/cps/ncmp/provmns/model/ClassNameIdPatchDefaultResponse.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T13:33:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d4b78d1a_4198ce7b",
       "range": {
         "startLine": 3,
         "startChar": 52,
