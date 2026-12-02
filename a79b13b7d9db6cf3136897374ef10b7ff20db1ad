@@ -41,6 +41,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "37800e41_087e3249",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T15:54:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ac5388ff_61d527a8",
+      "range": {
+        "startLine": 51,
+        "startChar": 8,
+        "endLine": 51,
+        "endChar": 38
+      },
+      "revId": "a79b13b7d9db6cf3136897374ef10b7ff20db1ad",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "15963bee_2e0edb15",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-12-02T14:27:17Z",
       "side": 1,
       "message": "Since you are using variables one source of truth would be best (requires one  additional var) like so:\n\n```\n\u003cprovmns.committed.dir\u003esrc/main/pre-generated-sources\u003c/provmns.committed.dir\u003e\n\u003cprovmns.committed.sources\u003e${project.basedir}/${provmns.committed.dir}\u003c/provmns.committed.sources\u003e\n\u003csonar.exclusions\u003e${provmns.committed.dir}/**\u003c/sonar.exclusions\u003e\n\u003csonar.coverage.exclusions\u003e${provmns.committed.dir}/**\u003c/sonar.coverage.exclusions\u003e\n```",
+      "range": {
+        "startLine": 54,
+        "startChar": 0,
+        "endLine": 55,
+        "endChar": 96
+      },
+      "revId": "a79b13b7d9db6cf3136897374ef10b7ff20db1ad",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5136dae_54a601b2",
+        "filename": "provmns-api/pom.xml",
+        "patchSetId": 4
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-02T15:54:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "15963bee_2e0edb15",
       "range": {
         "startLine": 54,
         "startChar": 0,
