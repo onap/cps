@@ -173,6 +173,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b858804a_20856cef",
+        "filename": "cps-service/src/main/java/org/onap/cps/impl/CpsDataServiceImpl.java",
+        "patchSetId": 11
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-02T07:20:42Z",
+      "side": 1,
+      "message": "I have implemented this in next patch and its also merged in TNAP so once this patch is merged in ONAP then I will get that patch from TNAP to ONAP.",
+      "parentUuid": "df775988_597a6496",
+      "range": {
+        "startLine": 101,
+        "startChar": 8,
+        "endLine": 108,
+        "endChar": 9
+      },
+      "revId": "470c842e943f4165356909b6a6d582e364d11a28",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f74cfcd8_7c1570c3",
         "filename": "cps-service/src/main/java/org/onap/cps/impl/CpsDeltaServiceImpl.java",
         "patchSetId": 11

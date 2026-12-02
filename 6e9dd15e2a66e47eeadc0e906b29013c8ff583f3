@@ -24,6 +24,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "35d2529b_0c44c3a3",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacade.java",
+        "patchSetId": 23
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-02T07:20:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c8bb6c7a_4b51cb09",
+      "range": {
+        "startLine": 39,
+        "startChar": 7,
+        "endLine": 39,
+        "endChar": 10
+      },
+      "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7cd44d0c_4fcf56be",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-11-27T11:11:49Z",
       "side": 1,
       "message": "NB: Both of these tests could be combined into one with two scenarios",
+      "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1889b44_d65d02c8",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
+        "patchSetId": 23
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-02T07:20:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7cd44d0c_4fcf56be",
       "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
@@ -58,6 +100,24 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "74504fc4_523834fd",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
+        "patchSetId": 23
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-02T07:20:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cb4ae568_5a50db41",
+      "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dee682b2_998a9a06",
@@ -71,6 +131,24 @@
       "writtenOn": "2026-11-27T11:11:49Z",
       "side": 1,
       "message": "NB: fix alignment",
+      "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e4c42599_4098a3a0",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
+        "patchSetId": 23
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-02T07:20:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dee682b2_998a9a06",
       "revId": "6e9dd15e2a66e47eeadc0e906b29013c8ff583f3",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
