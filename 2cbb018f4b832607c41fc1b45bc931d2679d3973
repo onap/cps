@@ -58,6 +58,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe397dd1_d6ec04c1",
+        "filename": "cps-rest/src/main/java/org/onap/cps/rest/controller/DataRestController.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-02T07:56:11Z",
+      "side": 1,
+      "message": "Here I just had changed only return type of method, and this was already set for Content Type JSON only i don\u0027t know why but it was not any specific reason so\nI have made changes now it will be accepts both JSON and XML",
+      "parentUuid": "a4213c6c_49b9cce7",
+      "range": {
+        "startLine": 198,
+        "startChar": 20,
+        "endLine": 198,
+        "endChar": 36
+      },
+      "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "552fb6d9_c7528b16",
@@ -71,6 +95,24 @@
       "writtenOn": "2026-12-01T11:20:36Z",
       "side": 1,
       "message": "These tests are just using json, if xml can be used it should be tested too",
+      "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7fdcbd7_79c432a2",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-02T07:56:11Z",
+      "side": 1,
+      "message": "I have added scenario\u0027s for xml too",
+      "parentUuid": "552fb6d9_c7528b16",
       "revId": "2cbb018f4b832607c41fc1b45bc931d2679d3973",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
