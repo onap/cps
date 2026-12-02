@@ -1,6 +1,46 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "0866f544_906774fc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "do mention the XML dry-run fix in replaceListContent, which is the only change in behaviour. It deserves its own bullet",
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6cd1f73b_d85549ea",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "not 100% true",
+      "range": {
+        "startLine": 13,
+        "startChar": 61,
+        "endLine": 13,
+        "endChar": 108
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "1eb644e2_7db9eda6",
@@ -14,6 +54,167 @@
       "writtenOn": "2026-12-02T07:56:11Z",
       "side": 1,
       "message": "Resolved",
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d5dd8308_cfad088a",
+        "filename": "cps-rest/docs/openapi/components.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 656,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "no longer used?!",
+      "range": {
+        "startLine": 656,
+        "startChar": 3,
+        "endLine": 656,
+        "endChar": 7
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77b4b830_0e189b05",
+        "filename": "cps-rest/src/main/java/org/onap/cps/rest/controller/DataRestController.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "NB: fro all modified methods; the parameter continuation lines no longer line up, because the return types got shorter.",
+      "range": {
+        "startLine": 65,
+        "startChar": 45,
+        "endLine": 65,
+        "endChar": 51
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7b8c2845_d4a3c65a",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "make more generic many use cases covered now",
+      "range": {
+        "startLine": 100,
+        "startChar": 43,
+        "endLine": 100,
+        "endChar": 54
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c33bf052_0a9ec099",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "assert keywords are missing",
+      "range": {
+        "startLine": 108,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 54
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8783b74_00accb41",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "add generic description for each where block",
+      "range": {
+        "startLine": 111,
+        "startChar": 8,
+        "endLine": 111,
+        "endChar": 13
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "beea58f6_3b27238e",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "repeats the five existing dry-run tests:\n\u0027Validate data using create a node API.\u0027\n\u0027Validate data using Save list elements API\u0027\n\u0027Validate data using Update a node API.\u0027\n\u0027Validate data using Replace data node API.\u0027\n\u0027Validate data using Replace list content API.\u0027\n\nThe new table also repeats most of the existing status-code checks. Either remove the old dry-run tests or add the XML case to them. Keeping both sets adds maintenance cost.",
+      "range": {
+        "startLine": 112,
+        "startChar": 12,
+        "endLine": 112,
+        "endChar": 45
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "416ec38d_e8a053e2",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-02T14:44:52Z",
+      "side": 1,
+      "message": "add assert",
+      "range": {
+        "startLine": 140,
+        "startChar": 0,
+        "endLine": 142,
+        "endChar": 54
+      },
       "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
