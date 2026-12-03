@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2024-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2024-2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -32,11 +32,13 @@ import org.onap.cps.ncmp.api.datajobs.models.DataJobWriteRequest;
 import org.onap.cps.ncmp.api.datajobs.models.DmiWriteOperation;
 import org.onap.cps.ncmp.api.datajobs.models.ProducerKey;
 import org.onap.cps.ncmp.api.datajobs.models.WriteOperation;
+import org.onap.cps.ncmp.api.exceptions.PayloadTooLargeException;
 import org.onap.cps.ncmp.impl.dmi.DmiServiceNameResolver;
 import org.onap.cps.ncmp.impl.inventory.InventoryPersistence;
 import org.onap.cps.ncmp.impl.inventory.models.YangModelCmHandle;
 import org.onap.cps.ncmp.impl.models.RequiredDmiService;
 import org.onap.cps.ncmp.impl.utils.AlternateIdMatcher;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -49,15 +51,24 @@ public class WriteRequestExaminer {
     private final AlternateIdMatcher alternateIdMatcher;
     private final InventoryPersistence inventoryPersistence;
 
+    @Value("${app.ncmp.datajobs.max-write-operations:10000}")
+    private int maxWriteOperations;
+
     /**
      * Splitting incoming data job write request into Dmi Write Operations by ProducerKey.
      *
      * @param dataJobId data job identifier
      * @param dataJobWriteRequest incoming data job write request
      * @return {@code Map} map of Dmi Write Operations per Producer Key
+     * @throws PayloadTooLargeException if the request has more write operations than the configured maximum
      */
     public Map<ProducerKey, List<DmiWriteOperation>> splitDmiWriteOperationsFromRequest(
             final String dataJobId, final DataJobWriteRequest dataJobWriteRequest) {
+        final int numberOfWriteOperations = dataJobWriteRequest.data().size();
+        if (numberOfWriteOperations > maxWriteOperations) {
+            throw new PayloadTooLargeException("Data job write request contains too many ("
+                    + numberOfWriteOperations + ") operations. Maximum allowed is " + maxWriteOperations + ".");
+        }
         final Map<String, YangModelCmHandle> cmHandlePerAlternateId = preloadCmHandles(dataJobWriteRequest);
         final Map<ProducerKey, List<DmiWriteOperation>> dmiWriteOperationsPerProducerKey = new HashMap<>();
         for (final WriteOperation writeOperation : dataJobWriteRequest.data()) {

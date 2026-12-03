@@ -22,6 +22,7 @@ package org.onap.cps.ncmp.impl.datajobs
 
 import org.onap.cps.ncmp.api.datajobs.models.DataJobWriteRequest
 import org.onap.cps.ncmp.api.datajobs.models.WriteOperation
+import org.onap.cps.ncmp.api.exceptions.PayloadTooLargeException
 import org.onap.cps.ncmp.impl.inventory.InventoryPersistence
 import org.onap.cps.ncmp.impl.inventory.models.YangModelCmHandle
 import org.onap.cps.ncmp.impl.utils.AlternateIdMatcher
@@ -34,6 +35,7 @@ class WriteRequestExaminerSpec extends Specification {
     def objectUnderTest = new WriteRequestExaminer(mockAlternateIdMatcher, mockInventoryPersistence)
 
     def setup() {
+        objectUnderTest.maxWriteOperations = 4
         def yangModelCmHandle1 = new YangModelCmHandle(id: 'ch1', dmiServiceName: 'dmiA', additionalProperties: [],
             publicProperties: [], compositeState: null, moduleSetTag: '', alternateId: 'fdn1', dataProducerIdentifier: 'p1')
         def yangModelCmHandle2 = new YangModelCmHandle(id: 'ch2', dmiServiceName: 'dmiA', additionalProperties: [],
@@ -78,6 +80,15 @@ class WriteRequestExaminerSpec extends Specification {
             'many targets with different dmi service names and producer keys' | ['fdn1', 'fdn2', 'fdn3', 'fdn4'] || ['dmiA#p1', 'dmiA#p2', 'dmiB#p1']
     }
 
+    def 'Write request with the maximum number of operations.'() {
+        given: 'a write request with exactly 2 write operations'
+            def dataJobWriteRequest = new DataJobWriteRequest([new WriteOperation('fdn1', '', '', null), new WriteOperation('fdn2', '', '', null)])
+        when: 'the DMI write operations are split from the request'
+            def dmiWriteOperationsPerProducerKey = objectUnderTest.splitDmiWriteOperationsFromRequest('some id', dataJobWriteRequest)
+        then: 'the request is accepted'
+            assert dmiWriteOperationsPerProducerKey.size() == 1
+    }
+
     def 'Validate the ordering of the created sub jobs.'() {
         given: 'a few write operations for the same producer'
             def writeOperations = (1..3).collect {
@@ -103,5 +114,15 @@ class WriteRequestExaminerSpec extends Specification {
             'fallback to common service'              | 'dmi-service-name' | ''                              || 'dmi-service-name#dpi1'
             'specific datajobs write service'         | ''                 | 'dmi-datajobs-write-service'    || 'dmi-datajobs-write-service#dpi1'
             'datajobs write takes precedence'         | 'dmi-service-name' | 'dmi-datajobs-write-service'    || 'dmi-datajobs-write-service#dpi1'
+    }
+
+    def 'Write request with too many operations.'() {
+        given: 'a write request with 3 write operations'
+            def dataJobWriteRequest = new DataJobWriteRequest((1..5).collect { new WriteOperation('fdn1', '', '', null) })
+        when: 'the DMI write operations are split from the request'
+            objectUnderTest.splitDmiWriteOperationsFromRequest('some id', dataJobWriteRequest)
+        then: 'a payload too large exception is thrown with the number of operations and the maximum'
+            def thrownException = thrown(PayloadTooLargeException)
+            assert thrownException.message == 'Data job write request contains too many (5) operations. Maximum allowed is 4.'
     }
 }
