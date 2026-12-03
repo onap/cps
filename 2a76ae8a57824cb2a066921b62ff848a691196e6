@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0e9f0900_b59458e8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 24
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-03T13:43:55Z",
+      "side": 1,
+      "message": "It seems there is no cyclic dependency to fix (i already doubted that as it should have been flagged before) so first of all the slogan is misleading.\n\nIntroducinge a Facada is probably a good idea though but if that is the main purpose, state that and implement it properly in on commit not just halfway...\n\nSuggestion: abandon the change, or reduce it to a real need. If the goal is to share the grouped-or-normal choice, make CpsDeltaServiceImpl use the facade, delete its private getDeltaReports, and leave CpsDataServiceImpl as it is.",
+      "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "86dcf3d7_b1ca17c3",
