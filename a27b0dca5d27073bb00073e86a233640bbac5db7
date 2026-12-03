@@ -18,6 +18,24 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0bb8fe48_8e9dca76",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-03T07:53:37Z",
+      "side": 1,
+      "message": "I have mentioned \u0027the XML dry-run fix in replaceListContent, which is the only change in behaviour\u0027 in the point list.",
+      "parentUuid": "0866f544_906774fc",
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6cd1f73b_d85549ea",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-02T14:44:52Z",
       "side": 1,
       "message": "not 100% true",
+      "range": {
+        "startLine": 13,
+        "startChar": 61,
+        "endLine": 13,
+        "endChar": 108
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0271731d_e030c373",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-03T07:53:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6cd1f73b_d85549ea",
       "range": {
         "startLine": 13,
         "startChar": 61,
@@ -150,6 +192,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0efff208_1448911f",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-03T07:53:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c33bf052_0a9ec099",
+      "range": {
+        "startLine": 108,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 54
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e8783b74_00accb41",
@@ -209,6 +275,30 @@
       "writtenOn": "2026-12-02T14:44:52Z",
       "side": 1,
       "message": "add assert",
+      "range": {
+        "startLine": 140,
+        "startChar": 0,
+        "endLine": 142,
+        "endChar": 54
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c46ddae_e40d4790",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-03T07:53:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "416ec38d_e8a053e2",
       "range": {
         "startLine": 140,
         "startChar": 0,
