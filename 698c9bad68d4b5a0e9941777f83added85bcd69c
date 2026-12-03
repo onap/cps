@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ecb75b3_59bf7219",
+        "filename": "cps-application/src/main/resources/application.yml",
+        "patchSetId": 2
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-03T15:47:12Z",
+      "side": 1,
+      "message": "im sure this would be okay size",
+      "range": {
+        "startLine": 121,
+        "startChar": 33,
+        "endLine": 121,
+        "endChar": 40
+      },
+      "revId": "698c9bad68d4b5a0e9941777f83added85bcd69c",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
