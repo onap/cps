@@ -3,6 +3,7 @@
 *.war
 *.log
 *.log.zip
+postman-collections/bookstore.zip
 *.*~
 
 cps-ncmp-rest-stub/dependency-reduced-pom.xml

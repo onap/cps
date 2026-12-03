@@ -136,7 +136,7 @@ defined in either environment file. Set it manually (or add it to
 A how-to guide is provided in the CPS collection. To access this guide click on the parent CPS folder icon at the top of the collection and follow the provided instructions.
 
 ## Running the collections
-To run the requests in the collections in CPS-CORE simply select the request and click send. "Create Schema Set" in "CPS-CORE" requires a file to send the request. Example files are provided: "bookstore.yang" and "bookstore-types.yang" (these files must be zipped before adding them to the request)
+To run the requests in the collections in CPS-CORE simply select the request and click send. "Create Schema Set" in "CPS-CORE" requires a file to send the request. Example files are provided: "bookstore.yang" and "bookstore-types.yang". The zip file "bookstore.zip" is not stored in the repository. Maven creates it in this folder when you build the `integration-test` module (for example `mvn generate-resources -pl integration-test`).
 
 ## Liveness & Readiness Checks
 The collection includes health check endpoints for all services:

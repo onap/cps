@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020 Pantheon.tech
- *  Modifications Copyright (C) 2023-2025 OpenInfra Foundation Europe.
+ *  Modifications Copyright (C) 2023-2026 OpenInfra Foundation Europe.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -40,8 +40,7 @@ class MultipartFileUtilSpec extends Specification {
 
     def 'Extract yang resources from zip archive.'() {
         given: 'uploaded zip archive containing 2 yang files and 1 not yang (json) file'
-            def multipartFile = new MockMultipartFile("file", "TEST.ZIP", "application/zip",
-                getClass().getResource("/yang-files-set.zip").getBytes())
+            def multipartFile = ZipTestUtil.yangFilesSetZip()
         when: 'resources are extracted from zip file'
             def result = MultipartFileUtil.extractYangResourcesMap(multipartFile)
         then: 'information from yang files is extracted, not yang file (json) is ignored'
@@ -57,8 +56,8 @@ class MultipartFileUtilSpec extends Specification {
             thrown(ModelValidationException)
         where: 'following cases are tested'
             caseDescriptor                      | multipartFile
-            'text files only'                   | multipartZipFileFromResource("/no-yang-files.zip")
-            'multiple yang file with same name' | multipartZipFileFromResource("/yang-files-multiple-sets.zip")
+            'text files only'                   | ZipTestUtil.noYangFilesZip()
+            'multiple yang file with same name' | ZipTestUtil.multipleYangFileSetsZip()
     }
 
     def 'Extract yang resource from a file with invalid filename extension.'() {
@@ -103,11 +102,6 @@ class MultipartFileUtilSpec extends Specification {
             'windows notation' | 'c:\\f2\\file.test' || 'file.test'
             'empty path'       | ''                  || ''
             'null path'        | null                || ''
-    }
-
-    def multipartZipFileFromResource(resourcePath) {
-        return new MockMultipartFile("file", "TEST.ZIP", "application/zip",
-            getClass().getResource(resourcePath).getBytes())
     }
 
     def multipartFileForIOException(extension) {

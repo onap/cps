@@ -2,7 +2,7 @@
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020-2021 Pantheon.tech
  *  Modifications Copyright (C) 2020-2021 Bell Canada.
- *  Modifications Copyright (C) 2021-2025 Nordix Foundation
+ *  Modifications Copyright (C) 2021-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2022-2026 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -25,6 +25,7 @@ package org.onap.cps.rest.controller
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.onap.cps.api.parameters.PaginationOption
+import org.onap.cps.rest.utils.ZipTestUtil
 
 import static org.onap.cps.api.parameters.CascadeDeleteAllowed.CASCADE_DELETE_PROHIBITED
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -195,7 +196,7 @@ class AdminRestControllerSpec extends Specification {
     def 'Create schema set from zip archive with #scenario.'() {
         def yangResourceMapCapture
         given: 'zip archive with multiple .yang files inside'
-            def multipartFile = createZipMultipartFileFromResource("/yang-files-set.zip")
+            def multipartFile = ZipTestUtil.yangFilesSetZip()
         when: 'file uploaded with schema set create request'
             def response =
                     mvc.perform(
@@ -251,8 +252,8 @@ class AdminRestControllerSpec extends Specification {
             response.status == HttpStatus.BAD_REQUEST.value()
         where: 'following cases are tested'
             caseDescriptor                        | multipartFile
-            'no .yang files inside'               | createZipMultipartFileFromResource("/no-yang-files.zip")
-            'multiple .yang files with same name' | createZipMultipartFileFromResource("/yang-files-multiple-sets.zip")
+            'no .yang files inside'               | ZipTestUtil.noYangFilesZip()
+            'multiple .yang files with same name' | ZipTestUtil.multipleYangFileSetsZip()
     }
 
     def 'Create schema set from file with unsupported filename extension.'() {
@@ -492,11 +493,6 @@ class AdminRestControllerSpec extends Specification {
 
     def createMultipartFile(filename, content) {
         return new MockMultipartFile("file", filename, "text/plain", content.getBytes())
-    }
-
-    def createZipMultipartFileFromResource(resourcePath) {
-        return new MockMultipartFile("file", "test.zip", "application/zip",
-                getClass().getResource(resourcePath).getBytes())
     }
 
     def createMultipartFileFromResource(resourcePath) {

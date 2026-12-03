@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2025 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the 'License');
@@ -24,9 +24,7 @@ package org.onap.cps.integration.performance.base
 
 import org.onap.cps.api.parameters.FetchDescendantsOption
 import org.onap.cps.integration.ResourceMeter
-import org.onap.cps.rest.utils.MultipartFileUtil
 import org.onap.cps.utils.ContentType
-import org.springframework.web.multipart.MultipartFile
 
 class CpsPerfTestBase extends PerfTestBase {
 
@@ -65,11 +63,11 @@ class CpsPerfTestBase extends PerfTestBase {
     }
 
     def addOpenRoadModel() {
-        def file = new File('src/test/resources/data/openroadm/correctedModel.zip')
-        def multipartFile = Mock(MultipartFile)
-        multipartFile.getOriginalFilename() >> file.getName()
-        multipartFile.getInputStream() >> new FileInputStream(file)
-        cpsModuleService.createSchemaSet(CPS_PERFORMANCE_TEST_DATASPACE, LARGE_SCHEMA_SET, MultipartFileUtil.extractYangResourcesMap(multipartFile))
+        def yangResourceMap = [:]
+        new File('src/test/resources/data/openroadm/yang').eachFileMatch(~/.*\.yang/) { yangFile ->
+            yangResourceMap[yangFile.getName()] = yangFile.getText('UTF-8')
+        }
+        cpsModuleService.createSchemaSet(CPS_PERFORMANCE_TEST_DATASPACE, LARGE_SCHEMA_SET, yangResourceMap)
     }
 
     def addOpenRoadData() {
