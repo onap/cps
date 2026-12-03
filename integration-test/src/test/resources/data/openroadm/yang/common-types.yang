@@ -1,0 +1,24 @@
+module common-types {
+  yang-version 1;
+  namespace "urn:fujitsu:params:xml:ns:yang:common-types";
+  prefix "common-types";
+
+  organization "Fujitsu Network Communications";
+  contact "SDN Development";
+   
+  revision "2016-12-13" {
+    description "Initial revision";
+  }
+   
+  typedef managed-states {
+    description
+      "managed-states: planned, deploying, deployed, deployed-augmented, deployed-updating";
+    type enumeration {
+      enum planned;
+      enum deploying;
+      enum deployed;
+      enum deployed-augmented;
+      enum deployed-updating;
+    }
+  }
+}
