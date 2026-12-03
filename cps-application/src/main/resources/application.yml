@@ -117,6 +117,8 @@ app:
             max-patch-operations: 10
         data:
             max-operations-per-request: 200
+        datajobs:
+            max-write-operations: 100000
     lcm:
         events:
             topic: ${LCM_EVENTS_TOPIC:ncmp-events}
