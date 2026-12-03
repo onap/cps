@@ -100,6 +100,17 @@ class OperationDetailsFactorySpec extends Specification {
             'set a complex attribute using #'          | 'myUriLdnFirstPart#/attributes/complexAttribute/simpleAttribute' || 'complexAttribute'    || '[simpleAttribute:123]'
     }
 
+    def 'Build policy executor patch operation details for unusual attribute paths does not fail (path: #path).'() {
+        given: 'a patchItem with a path that ends at or just after the attributes marker'
+            def patchItem = new PatchItem(op: 'REPLACE', 'path': path, value: 123)
+        when: 'patch operation details are built'
+            objectUnderTest.buildOperationDetails(requestPathParameters, patchItem)
+        then: 'no exception (such as an array index out of bounds) is thrown'
+            noExceptionThrown()
+        where: 'the following paths are used'
+            path << ['/attributes', '#/attributes', '/attributes/', '/attributes//', 'no marker at all', '']
+    }
+
     def 'Attempt to Build Operation details with unsupported op (MOVE).'() {
         given: 'a patchItem'
             def patchItem = new PatchItem(op: 'MOVE', 'path':'some uri')

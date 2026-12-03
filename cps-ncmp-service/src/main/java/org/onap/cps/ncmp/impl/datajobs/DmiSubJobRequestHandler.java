@@ -31,6 +31,7 @@ import org.onap.cps.ncmp.api.datajobs.models.DmiWriteOperation;
 import org.onap.cps.ncmp.api.datajobs.models.ProducerKey;
 import org.onap.cps.ncmp.api.datajobs.models.SubJobWriteRequest;
 import org.onap.cps.ncmp.api.datajobs.models.SubJobWriteResponse;
+import org.onap.cps.ncmp.api.exceptions.ServerNcmpException;
 import org.onap.cps.ncmp.impl.dmi.DmiRestClient;
 import org.onap.cps.ncmp.impl.dmi.DmiServiceAuthenticationProperties;
 import org.onap.cps.ncmp.impl.models.RequiredDmiService;
@@ -79,16 +80,31 @@ public class DmiSubJobRequestHandler {
                     jsonObjectMapper.asJsonString(subJobWriteRequest),
                     OperationType.CREATE,
                     authorization);
-            @SuppressWarnings("unchecked")
-            final Map<String, String> responseAsKeyValuePairs = jsonObjectMapper
-                    .convertToValueType(responseEntity.getBody(), Map.class);
-            final String subJobId = responseAsKeyValuePairs.get("subJobId");
+            final String subJobId = extractSubJobId(responseEntity, producerKey);
             final SubJobWriteResponse subJobWriteResponse = new SubJobWriteResponse(subJobId,
                     producerKey.dmiServiceName(), producerKey.dataProducerIdentifier());
             log.debug("Sub job write response: {}", subJobWriteResponse);
             subJobWriteResponses.add(subJobWriteResponse);
         });
         return subJobWriteResponses;
+    }
+
+    private String extractSubJobId(final ResponseEntity<Object> responseEntity, final ProducerKey producerKey) {
+        final Object responseBody = responseEntity.getBody();
+        String subJobId = null;
+        if (responseBody != null) {
+            @SuppressWarnings("unchecked")
+            final Map<String, String> responseAsKeyValuePairs = jsonObjectMapper
+                    .convertToValueType(responseBody, Map.class);
+            if (responseAsKeyValuePairs != null) {
+                subJobId = responseAsKeyValuePairs.get("subJobId");
+            }
+        }
+        if (subJobId == null) {
+            throw new ServerNcmpException("DMI plugin did not return a sub job id",
+                    "No sub job id in the response from " + producerKey.dmiServiceName());
+        }
+        return subJobId;
     }
 
     private UrlTemplateParameters getUrlTemplateParameters(final String destination, final ProducerKey producerKey) {

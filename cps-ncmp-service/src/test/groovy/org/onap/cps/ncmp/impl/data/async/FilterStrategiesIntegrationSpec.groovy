@@ -82,10 +82,11 @@ class FilterStrategiesIntegrationSpec extends ConsumerBaseSpec {
     }
 
     def 'Filtering Cloud Events on Type.'() {
-        given: 'a cloud event of type: #eventType'
+        given: 'a cloud event of type: #eventType (with a destination, as every real data operation event has)'
             def cloudEvent = CloudEventBuilder.v1().withId('some id')
                 .withType(eventType)
                 .withSource(URI.create('some-source'))
+                .withExtension('destination', 'some-client-topic')
                 .build()
         and: 'a flag to track the sent event call'
             def sendEventMethodCalled = false

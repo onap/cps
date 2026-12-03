@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ package org.onap.cps.ncmp.impl.inventory.trustlevel;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.kafka.impl.KafkaHeaders;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.onap.cps.ncmp.api.inventory.models.TrustLevel;
 import org.onap.cps.ncmp.events.trustlevel.DeviceTrustLevel;
@@ -31,6 +32,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "notification.enabled", havingValue = "true", matchIfMissing = true)
@@ -53,9 +55,24 @@ public class DeviceTrustLevelMessageConsumer {
 
         final DeviceTrustLevel deviceTrustLevel =
             CloudEventMapper.toTargetEvent(consumerRecord.value(), DeviceTrustLevel.class);
-        if (deviceTrustLevel != null) {
-            final String trustLevelAsString = deviceTrustLevel.getData().getTrustLevel();
-            trustLevelManager.updateCmHandleTrustLevel(cmHandleId, TrustLevel.valueOf(trustLevelAsString));
+        if (cmHandleId != null && deviceTrustLevel != null && deviceTrustLevel.getData() != null) {
+            final TrustLevel trustLevel = createValidatedTrustLevel(deviceTrustLevel.getData().getTrustLevel());
+            if (trustLevel != null) {
+                trustLevelManager.updateCmHandleTrustLevel(cmHandleId, trustLevel);
+            }
+        }
+    }
+
+    private static TrustLevel createValidatedTrustLevel(final String trustLevelAsString) {
+        if (trustLevelAsString == null) {
+            log.warn("Skipping device trust level event without a trust level");
+            return null;
+        }
+        try {
+            return TrustLevel.valueOf(trustLevelAsString);
+        } catch (final IllegalArgumentException illegalArgumentException) {
+            log.warn("Skipping device trust level event with an unrecognized trust level");
+            return null;
         }
     }
 

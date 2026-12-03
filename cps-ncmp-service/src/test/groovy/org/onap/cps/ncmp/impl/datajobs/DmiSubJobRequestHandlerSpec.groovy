@@ -26,6 +26,7 @@ import org.onap.cps.ncmp.api.data.models.OperationType
 import org.onap.cps.ncmp.api.datajobs.models.DataJobMetadata
 import org.onap.cps.ncmp.api.datajobs.models.DmiWriteOperation
 import org.onap.cps.ncmp.api.datajobs.models.ProducerKey
+import org.onap.cps.ncmp.api.exceptions.ServerNcmpException
 import org.onap.cps.ncmp.impl.dmi.DmiServiceAuthenticationProperties
 import org.onap.cps.ncmp.impl.dmi.DmiRestClient
 import org.onap.cps.ncmp.impl.models.RequiredDmiService
@@ -58,5 +59,23 @@ class DmiSubJobRequestHandlerSpec extends Specification {
             objectUnderTest.sendRequestsToDmi(authorization, dataJobId, dataJobMetadata, dmiWriteOperationsPerProducerKey)
         then: 'the result contains the expected sub-job id'
             assert responseEntity.body.get('subJobId') == 'my-sub-job-id'
+    }
+
+    def 'Send a sub-job request when the DMI Plugin response has no usable sub-job id.'() {
+        given: 'a data job id, metadata and a map of producer keys and write operations to create a request'
+            def dataJobMetadata = new DataJobMetadata('d1', 't1', 't2')
+            def dmiWriteOperation = new DmiWriteOperation('p', 'operation', 'tag', null, 'o1')
+            def dmiWriteOperationsPerProducerKey = [(new ProducerKey('dmi1', 'prod1')): [dmiWriteOperation]]
+        and: 'the dmi rest client returns a response without a usable sub-job id'
+            mockDmiRestClient.synchronousPostOperationWithErrorMapping(*_) >> new ResponseEntity<>(responseBody, HttpStatus.OK)
+        when: 'sending request to DMI invoked'
+            objectUnderTest.sendRequestsToDmi('some authorization', 'some-job-id', dataJobMetadata, dmiWriteOperationsPerProducerKey)
+        then: 'a server exception is thrown instead of a null pointer exception'
+            def exception = thrown(ServerNcmpException)
+            assert exception.message == 'DMI plugin did not return a sub job id'
+        where: 'the following response bodies are used'
+            scenario            | responseBody
+            'no body'           | null
+            'no sub job id'     | [other: 'value']
     }
 }

@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -50,6 +50,36 @@ class DeviceTrustLevelMessageConsumerSpec extends Specification {
             objectUnderTest.deviceTrustLevelListener(consumerRecord)
         then: 'cm handles are stored with correct trust level'
             1 * mockTrustLevelManager.updateCmHandleTrustLevel('"ch-1"', TrustLevel.COMPLETE)
+    }
+
+    def 'Consume a trust level event with an invalid or missing trust level'() {
+        given: 'an event from dmi with a trust level value that is not valid'
+            def payload = jsonObjectMapper.convertJsonString(payloadAsJson, DeviceTrustLevel.class)
+            def eventFromDmi = createTrustLevelEvent(payload)
+        and: 'transformed to a consumer record with a cloud event id (ce_id)'
+            def consumerRecord = new ConsumerRecord<String, CloudEvent>('test-device-heartbeat', 0, 0, 'sample-message-key', eventFromDmi)
+            consumerRecord.headers().add('ce_id', objectMapper.writeValueAsBytes('ch-1'))
+        when: 'the event is consumed'
+            objectUnderTest.deviceTrustLevelListener(consumerRecord)
+        then: 'the event is skipped without an exception and no trust level is updated'
+            noExceptionThrown()
+            0 * mockTrustLevelManager.updateCmHandleTrustLevel(*_)
+        where: 'the following payloads are used'
+            scenario              | payloadAsJson
+            'unknown trust level' | '{"data":{"trustLevel": "SOMETHING"}}'
+            'no trust level'      | '{"data":{}}'
+            'no data'             | '{}'
+    }
+
+    def 'Consume a trust level event without a cloud event id'() {
+        given: 'an event from dmi with a valid trust level'
+            def payload = jsonObjectMapper.convertJsonString('{"data":{"trustLevel": "COMPLETE"}}', DeviceTrustLevel.class)
+            def consumerRecord = new ConsumerRecord<String, CloudEvent>('test-device-heartbeat', 0, 0, 'sample-message-key', createTrustLevelEvent(payload))
+        when: 'the event is consumed without a ce_id header'
+            objectUnderTest.deviceTrustLevelListener(consumerRecord)
+        then: 'the event is skipped without an exception'
+            noExceptionThrown()
+            0 * mockTrustLevelManager.updateCmHandleTrustLevel(*_)
     }
 
     def createTrustLevelEvent(eventPayload) {

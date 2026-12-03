@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- * Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ * Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  * ================================================================================
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -90,6 +90,20 @@ class DataOperationEventConsumerSpec extends MessagingBaseSpec {
             response.statusCode == 'any-success-status-code'
             response.statusMessage == 'Successfully applied changes'
             response.result as String == '[some-key:some-value]'
+    }
+
+    def 'Consume an event without a ce_destination header'() {
+        given: 'a consumer that uses a mock event producer'
+            def mockEventProducer = Mock(EventProducer)
+            def consumerUnderTest = new DataOperationEventConsumer(mockEventProducer)
+        and: 'a consumer record without any cloud event headers'
+            def cloudEvent = getCloudEvent(dataOperationType, '{}'.bytes)
+            def consumerRecordWithoutHeaders = new ConsumerRecord<String, CloudEvent>(clientTopic, 0, 0L, 'sample-message-key', cloudEvent)
+        when: 'the event is consumed'
+            consumerUnderTest.consumeAndSend(consumerRecordWithoutHeaders)
+        then: 'it is skipped without an exception and nothing is sent'
+            noExceptionThrown()
+            0 * mockEventProducer.sendCloudEvent(*_)
     }
 
     def 'Filter an event with type #eventType'() {

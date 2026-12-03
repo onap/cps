@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- * Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ * Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  * ================================================================================
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,6 +58,10 @@ public class DataOperationEventConsumer {
                 dataOperationEventConsumerRecord.headers(), "ce_destination");
         final String correlationId = KafkaHeaders.getParsedKafkaHeader(
                 dataOperationEventConsumerRecord.headers(), "ce_correlationid");
-        eventProducer.sendCloudEvent(eventTarget, correlationId, dataOperationEventConsumerRecord.value());
+        if (eventTarget == null) {
+            log.warn("Skipping data operation event without a ce_destination header");
+        } else {
+            eventProducer.sendCloudEvent(eventTarget, correlationId, dataOperationEventConsumerRecord.value());
+        }
     }
 }
