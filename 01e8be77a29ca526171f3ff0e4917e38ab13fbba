@@ -18,6 +18,24 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2ea083f_8168c2db",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4893
+      },
+      "writtenOn": "2026-12-04T12:59:35Z",
+      "side": 1,
+      "message": "\u003e i prefer this all separated as they are different behaviour changes\n\nI\u0027ll probably end up just abandoning so and splitting it all up",
+      "parentUuid": "d5a1e68c_e4da5cff",
+      "revId": "01e8be77a29ca526171f3ff0e4917e38ab13fbba",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e8536419_3d078537",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-04T11:19:12Z",
       "side": 1,
       "message": "this drops events , is there no effect in this ?",
+      "range": {
+        "startLine": 61,
+        "startChar": 4,
+        "endLine": 65,
+        "endChar": 9
+      },
+      "revId": "01e8be77a29ca526171f3ff0e4917e38ab13fbba",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "890ae1c1_3f7da488",
+        "filename": "cps-ncmp-service/src/main/java/org/onap/cps/ncmp/impl/data/async/DataOperationEventConsumer.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 4893
+      },
+      "writtenOn": "2026-12-04T12:59:35Z",
+      "side": 1,
+      "message": "I don\u0027t believe so. The event was still dropped before. It just went through retries and error logs first.",
+      "parentUuid": "e8536419_3d078537",
       "range": {
         "startLine": 61,
         "startChar": 4,
