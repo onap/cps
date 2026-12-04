@@ -158,6 +158,52 @@ class TrustLevelManagerSpec extends Specification {
             0 * mockInventoryEventProducer.sendAvcEvent(*_)
     }
 
+    def 'Dmi trust level updated with a cm handle that is not in the cache'() {
+        given: 'a trusted dmi plugin'
+            trustLevelPerDmiPlugin.put('my-dmi', TrustLevel.COMPLETE)
+        and: 'a trusted cm handle in the cache'
+            trustLevelPerCmHandleId.put('ch-1', TrustLevel.COMPLETE)
+        when: 'the update is handled for a cm handle that is not in the cache and the cached cm handle'
+            objectUnderTest.updateDmi('my-dmi', ['unknown-ch', 'ch-1'], TrustLevel.NONE)
+        then: 'no notification is sent for the cm handle that is not in the cache'
+            0 * mockInventoryEventProducer.sendAvcEvent('unknown-ch', *_)
+        and: 'a notification is sent for the cached cm handle'
+            1 * mockInventoryEventProducer.sendAvcEvent('ch-1', 'trustLevel', 'COMPLETE', 'NONE')
+    }
+
+    def 'Dmi trust level updated with a dmi plugin that is not in the cache'() {
+        given: 'a trusted cm handle'
+            trustLevelPerCmHandleId.put('ch-1', TrustLevel.COMPLETE)
+        when: 'the first trust level for the dmi plugin is handled'
+            objectUnderTest.updateDmi('new-dmi', ['ch-1'], TrustLevel.COMPLETE)
+        then: 'the missing old dmi trust level is treated as not trusted, so the effective trust level changes'
+            1 * mockInventoryEventProducer.sendAvcEvent('ch-1', 'trustLevel', 'NONE', 'COMPLETE')
+    }
+
+    def 'CmHandle trust level updated with a cm handle that is not in the cache'() {
+        when: 'update of a cm handle that is not in the cache'
+            objectUnderTest.updateCmHandleTrustLevel('unknown-ch', TrustLevel.COMPLETE)
+        then: 'no notification is sent'
+            0 * mockInventoryEventProducer.sendAvcEvent(*_)
+        and: 'the cm handle is not added to the cache'
+            assert !trustLevelPerCmHandleId.containsKey('unknown-ch')
+        and: 'no DB lookup for unknown ids'
+            0 * mockInventoryPersistence.getYangModelCmHandle(_)
+    }
+
+    def 'CmHandle trust level updated with a dmi plugin that is not in the cache'() {
+        given: 'a trusted cm handle'
+            trustLevelPerCmHandleId.put('ch-1', TrustLevel.COMPLETE)
+        and: 'inventory persistence service returns a cm handle for a dmi plugin that is not in the cache'
+            mockInventoryPersistence.getYangModelCmHandle('ch-1') >> new YangModelCmHandle(id: 'ch-1', dmiDataServiceName: 'unknown-dmi')
+        when: 'the cm handle trust level is updated'
+            objectUnderTest.updateCmHandleTrustLevel('ch-1', TrustLevel.COMPLETE)
+        then: 'the effective trust level stays NONE (unknown dmi plugin is not trusted) so no notification is sent'
+            0 * mockInventoryEventProducer.sendAvcEvent(*_)
+        and: 'the cm handle trust level in the cache is updated'
+            assert trustLevelPerCmHandleId.get('ch-1') == TrustLevel.COMPLETE
+    }
+
     def 'Apply effective trust level among CmHandle and dmi plugin'() {
         given: 'a non trusted dmi'
             trustLevelPerDmiPlugin.put('my-dmi', TrustLevel.NONE)

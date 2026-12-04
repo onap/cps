@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -102,13 +102,18 @@ public class TrustLevelManager {
     public void updateDmi(final String dmiServiceName,
                           final Collection<String> affectedCmHandleIds,
                           final TrustLevel newDmiTrustLevel) {
-        final TrustLevel oldDmiTrustLevel  = trustLevelPerDmiPlugin.get(dmiServiceName);
+        final TrustLevel oldDmiTrustLevel = trustLevelPerDmiPlugin.getOrDefault(dmiServiceName, TrustLevel.NONE);
         trustLevelPerDmiPlugin.putAsync(dmiServiceName, newDmiTrustLevel);
         for (final String affectedCmHandleId : affectedCmHandleIds) {
             final TrustLevel cmHandleTrustLevel = trustLevelPerCmHandleId.get(affectedCmHandleId);
-            final TrustLevel oldEffectiveTrustLevel = cmHandleTrustLevel.getEffectiveTrustLevel(oldDmiTrustLevel);
-            final TrustLevel newEffectiveTrustLevel = cmHandleTrustLevel.getEffectiveTrustLevel(newDmiTrustLevel);
-            sendAvcNotificationIfRequired(affectedCmHandleId, oldEffectiveTrustLevel, newEffectiveTrustLevel);
+            if (cmHandleTrustLevel == null) {
+                log.warn("Skipping trust level update for a cm handle {} that is not in the trust level cache",
+                        affectedCmHandleId);
+            } else {
+                final TrustLevel oldEffectiveTrustLevel = cmHandleTrustLevel.getEffectiveTrustLevel(oldDmiTrustLevel);
+                final TrustLevel newEffectiveTrustLevel = cmHandleTrustLevel.getEffectiveTrustLevel(newDmiTrustLevel);
+                sendAvcNotificationIfRequired(affectedCmHandleId, oldEffectiveTrustLevel, newEffectiveTrustLevel);
+            }
         }
     }
 
@@ -121,10 +126,13 @@ public class TrustLevelManager {
      */
     public void updateCmHandleTrustLevel(final String cmHandleId,
                                          final TrustLevel newCmHandleTrustLevel) {
-        final String dmiServiceName = getDmiServiceName(cmHandleId);
-
-        final TrustLevel dmiTrustLevel = trustLevelPerDmiPlugin.get(dmiServiceName);
         final TrustLevel oldCmHandleTrustLevel = trustLevelPerCmHandleId.get(cmHandleId);
+        if (oldCmHandleTrustLevel == null) {
+            log.warn("Ignoring trust level update for a cm handle {} that is not in the trust level cache", cmHandleId);
+            return;
+        }
+        final String dmiServiceName = getDmiServiceName(cmHandleId);
+        final TrustLevel dmiTrustLevel = trustLevelPerDmiPlugin.getOrDefault(dmiServiceName, TrustLevel.NONE);
 
         final TrustLevel oldEffectiveTrustLevel = oldCmHandleTrustLevel.getEffectiveTrustLevel(dmiTrustLevel);
         final TrustLevel newEffectiveTrustLevel = newCmHandleTrustLevel.getEffectiveTrustLevel(dmiTrustLevel);
