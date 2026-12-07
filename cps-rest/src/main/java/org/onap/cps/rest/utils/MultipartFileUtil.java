@@ -57,7 +57,7 @@ public class MultipartFileUtil {
      * @param multipartFile the yang file uploaded
      * @return yang resources as {map} where the key is original file name, and the value is file content
      * @throws ModelValidationException if the file name extension is not '.yang' or '.zip'
-     *                                  or if zip archive contain no yang files
+     *                                  or if zip archive contain no yang files or malformed file names
      * @throws CpsException             if the file content cannot be read
      */
 
@@ -122,6 +122,10 @@ public class MultipartFileUtil {
 
         } catch (final IOException e) {
             throw new CpsException("Cannot extract resources from zip archive.", e.getMessage(), e);
+        } catch (final IllegalArgumentException e) {
+            // ZipInputStream throws IllegalArgumentException when a file name in the archive is not valid UTF-8
+            throw new ModelValidationException("Invalid ZIP archive content.",
+                "Archive contains a malformed file name.", e);
         }
         zipFileSizeValidator.validateSizeAndEntries();
         try {

@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020 Pantheon.tech
- *  Modifications Copyright (C) 2023-2025 OpenInfra Foundation Europe.
+ *  Modifications Copyright (C) 2023-2026 OpenInfra Foundation Europe.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -25,6 +25,9 @@ import org.onap.cps.api.exceptions.ModelValidationException
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.web.multipart.MultipartFile
 import spock.lang.Specification
+
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class MultipartFileUtilSpec extends Specification {
 
@@ -59,6 +62,7 @@ class MultipartFileUtilSpec extends Specification {
             caseDescriptor                      | multipartFile
             'text files only'                   | multipartZipFileFromResource("/no-yang-files.zip")
             'multiple yang file with same name' | multipartZipFileFromResource("/yang-files-multiple-sets.zip")
+            'a malformed file name'             | multipartZipFileWithMalformedFileName()
     }
 
     def 'Extract yang resource from a file with invalid filename extension.'() {
@@ -108,6 +112,20 @@ class MultipartFileUtilSpec extends Specification {
     def multipartZipFileFromResource(resourcePath) {
         return new MockMultipartFile("file", "TEST.ZIP", "application/zip",
             getClass().getResource(resourcePath).getBytes())
+    }
+
+    def multipartZipFileWithMalformedFileName() {
+        def byteArrayOutputStream = new ByteArrayOutputStream()
+        def zipOutputStream = new ZipOutputStream(byteArrayOutputStream)
+        zipOutputStream.putNextEntry(new ZipEntry('a.yang'))
+        zipOutputStream.write('some content'.getBytes())
+        zipOutputStream.closeEntry()
+        zipOutputStream.close()
+        def zipBytes = byteArrayOutputStream.toByteArray()
+        // The file name starts at byte 30, after the fixed part of the zip local file header.
+        // 0xFF is never valid in UTF-8.
+        zipBytes[30] = (byte) 0xFF
+        return new MockMultipartFile("file", "TEST.ZIP", "application/zip", zipBytes)
     }
 
     def multipartFileForIOException(extension) {
