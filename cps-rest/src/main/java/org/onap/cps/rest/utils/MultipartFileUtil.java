@@ -122,6 +122,10 @@ public class MultipartFileUtil {
 
         } catch (final IOException e) {
             throw new CpsException("Cannot extract resources from zip archive.", e.getMessage(), e);
+        } catch (final IllegalArgumentException e) {
+            // ZipInputStream throws IllegalArgumentException when a file name in the archive is not valid UTF-8
+            throw new ModelValidationException("Invalid ZIP archive content.",
+                "Archive contains a malformed file name.", e);
         }
         zipFileSizeValidator.validateSizeAndEntries();
         try {
