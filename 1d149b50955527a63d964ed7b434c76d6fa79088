@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "650755e9_334c2775",
+        "filename": "cps-ri/src/main/java/org/onap/cps/ri/CpsDataPersistenceServiceImpl.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 711,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 0,
+      "message": "This change also seems separate to the ticket, can you add context in the commit message",
+      "revId": "1d149b50955527a63d964ed7b434c76d6fa79088",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}

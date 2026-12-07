@@ -1,0 +1,210 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef911757_9c790e94",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "Say that REPLACE now updates only the leaves and keeps the descendants. Give the reason for the change. Name the new interface method batchUpdateDataLeavesWithDelta and the grouped xpath change",
+      "range": {
+        "startLine": 9,
+        "startChar": 2,
+        "endLine": 11,
+        "endChar": 102
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10a2e910_ea393062",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "remove testware description from commit message",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 92
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "85417782_ec91b172",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "Some issues and question about potential nbc",
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be94e20f_636d6257",
+        "filename": "cps-ri/src/main/java/org/onap/cps/ri/CpsDataPersistenceServiceImpl.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "This change seems separate to the ticket, can you add context in the commit message",
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdbc6f4d_a5f7548a",
+        "filename": "cps-ri/src/main/java/org/onap/cps/ri/CpsDataPersistenceServiceImpl.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 272,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "Just pass in the id and dataspace, the exception already has \u0027Anchor with name %s does not exist in dataspace %s.\u0027",
+      "range": {
+        "startLine": 272,
+        "startChar": 20,
+        "endLine": 272,
+        "endChar": 50
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bb059ae_081ee5cd",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/DeltaReportExecutor.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "remove gap",
+      "range": {
+        "startLine": 125,
+        "startChar": 16,
+        "endLine": 125,
+        "endChar": 20
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f321043e_15a92e46",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/DeltaReportExecutor.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "empty check is not needed as serializeDataIfPresent already returns null if null or empty",
+      "range": {
+        "startLine": 130,
+        "startChar": 60,
+        "endLine": 130,
+        "endChar": 81
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "422fb019_f55d4989",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/DeltaReportExecutor.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "same issue",
+      "range": {
+        "startLine": 131,
+        "startChar": 60,
+        "endLine": 131,
+        "endChar": 81
+      },
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d786ae1_096ce0bc",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/DeltaReportExecutor.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "please use a loop over stream, helps with speed (streams are low performance for small tasks like this) and readablility",
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df4a57ea_74dbdf8d",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/deltareport/GroupedDeltaReportGenerator.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T15:38:38Z",
+      "side": 1,
+      "message": "This will change behaviour from /bookstore-address[@bookstore-name\u003d\u0027Easons\u0027] to /bookstore-address on a root list element and is likely a non backward compatible change. Can you confirm this is intended",
+      "revId": "e35da1c987a7278b8bc40c22c2bdfce4d66f21fa",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
