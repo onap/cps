@@ -34,6 +34,24 @@
       "parentUuid": "77ec856c_e7e8e547",
       "revId": "52a222467dad6b1fe9817f33bf1d9ea970d67e00",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "63f3ebba_f7e4601d",
+        "filename": "cps-ncmp-service/src/test/groovy/org/onap/cps/ncmp/impl/inventory/trustlevel/TrustLevelManagerSpec.groovy",
+        "patchSetId": 2
+      },
+      "lineNbr": 196,
+      "author": {
+        "id": 8171
+      },
+      "writtenOn": "2026-12-07T16:30:02Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2f6e1903_056b39b1",
+      "revId": "52a222467dad6b1fe9817f33bf1d9ea970d67e00",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
