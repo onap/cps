@@ -16,6 +16,24 @@
       "message": "NB: Please change this test so it checks the default. Start `ch-1` at NONE and update it to COMPLETE. With the default NONE, the effective level stays NONE and no event is sent. With the default COMPLETE, the event NONE-\u003eCOMPLETE is sent. Today the test passes with both defaults. Also fix the \u0027stays NONE\u0027 text in the `then:` block.",
       "revId": "52a222467dad6b1fe9817f33bf1d9ea970d67e00",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f6e1903_056b39b1",
+        "filename": "cps-ncmp-service/src/test/groovy/org/onap/cps/ncmp/impl/inventory/trustlevel/TrustLevelManagerSpec.groovy",
+        "patchSetId": 2
+      },
+      "lineNbr": 196,
+      "author": {
+        "id": 4893
+      },
+      "writtenOn": "2026-12-07T16:06:01Z",
+      "side": 1,
+      "message": "This makes perfect sense.",
+      "parentUuid": "77ec856c_e7e8e547",
+      "revId": "52a222467dad6b1fe9817f33bf1d9ea970d67e00",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
