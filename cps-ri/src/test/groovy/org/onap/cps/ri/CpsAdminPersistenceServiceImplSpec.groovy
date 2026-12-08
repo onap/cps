@@ -101,4 +101,26 @@ class CpsAdminPersistenceServiceImplSpec extends Specification {
             assert result.size() == 1
             assert result[0].name == 'some-anchor'
     }
+
+    def 'Get anchors pagination request is converted to zero based page.'() {
+        when: 'anchors are retrieved from the second page'
+        def result = objectUnderTest.getAnchors(
+                'some-dataspace',
+                [],
+                new PaginationOption(2, 2)
+        )
+
+        then: 'page index is converted to zero-based indexing'
+        1 * mockAnchorRepository.getByDataspace(
+                dataspaceEntity,
+                {
+                    it.pageNumber == 1 &&
+                            it.pageSize == 2 &&
+                            it.sort.unsorted
+                }
+        ) >> []
+
+        and: 'an empty collection is returned'
+        result.isEmpty()
+    }
 }

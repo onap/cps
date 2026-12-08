@@ -91,11 +91,14 @@ public interface CpsAdminPersistenceService {
     Collection<Anchor> getAnchors(String dataspaceName);
 
     /**
-     * Read anchors from a dataspace. Anchors can be filtered using schema set name and paginated.
+     * Get anchors from a dataspace using pagination and optional schema set filtering.
+     *
+     * <p>Paginated results are returned in ascending order of anchor name.
+     * Unpaginated anchor retrieval retains its existing behavior.
      *
      * @param dataspaceName dataspace name
-     * @param schemaSetNames schema-set names
-     * @param paginationOption pagination option
+     * @param schemaSetNames schema set names
+     * @param paginationOption pagination parameters
      * @return a collection of anchors
      */
     Collection<Anchor> getAnchors(String dataspaceName, final Collection<String> schemaSetNames,

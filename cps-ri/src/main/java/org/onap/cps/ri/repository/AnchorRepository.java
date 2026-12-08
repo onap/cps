@@ -47,13 +47,14 @@ public interface AnchorRepository extends JpaRepository<AnchorEntity, Long> {
 
     Collection<AnchorEntity> findAllByDataspace(DataspaceEntity dataspaceEntity);
 
-    Page<AnchorEntity> findAllByDataspace(DataspaceEntity dataspaceEntity, Pageable pageable);
+    Page<AnchorEntity> findAllByDataspaceOrderByNameAsc(DataspaceEntity dataspaceEntity, Pageable pageable);
 
     Collection<AnchorEntity> findAllBySchemaSet(SchemaSetEntity schemaSetEntity);
 
     @Query(value = "SELECT anchor.* FROM anchor"
                   + " JOIN schema_set ON anchor.schema_set_id = schema_set.id"
-                  + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)",
+                  + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)"
+                  + " ORDER BY anchor.name",
         countQuery = "SELECT count(anchor.id) FROM anchor"
                   + " JOIN schema_set ON anchor.schema_set_id = schema_set.id"
                   + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)",
@@ -75,6 +76,7 @@ public interface AnchorRepository extends JpaRepository<AnchorEntity, Long> {
                                                                  final Collection<String> anchorNames) {
         return findAllByDataspaceIdAndNameIn(dataspaceEntity.getId(), anchorNames);
     }
+
 
     @Query(value = "SELECT anchor.* FROM anchor"
         + " LEFT OUTER JOIN schema_set ON anchor.schema_set_id = schema_set.id"
@@ -128,7 +130,17 @@ public interface AnchorRepository extends JpaRepository<AnchorEntity, Long> {
     @Query(value = "UPDATE anchor SET schema_set_id =:schemaSetId WHERE id = :anchorId ", nativeQuery = true)
     void updateAnchorSchemaSetId(@Param("schemaSetId") int schemaSetId, @Param("anchorId") long anchorId);
 
+    /**
+     * Get paginated anchors for a dataspace.
+     *
+     * @param dataspaceEntity dataspace entity
+     * @param pageable pagination information
+     * @return collection of anchor entities
+     */
     default Collection<AnchorEntity> getByDataspace(DataspaceEntity dataspaceEntity, Pageable pageable) {
-        return findAllByDataspace(dataspaceEntity, pageable).getContent();
+        return findAllByDataspaceOrderByNameAsc(
+        dataspaceEntity,
+        pageable
+    ).getContent();
     }
 }

@@ -23,6 +23,7 @@ package org.onap.cps.integration.functional.cps
 
 import java.time.OffsetDateTime
 import org.onap.cps.api.CpsAnchorService
+import static org.onap.cps.api.parameters.CascadeDeleteAllowed.CASCADE_DELETE_ALLOWED
 import org.onap.cps.integration.base.FunctionalSpecBase
 import org.onap.cps.api.parameters.FetchDescendantsOption
 import org.onap.cps.api.exceptions.AlreadyDefinedException
@@ -146,5 +147,73 @@ class AnchorServiceIntegrationSpec extends FunctionalSpecBase {
             def birdsName = cpsDataService.getDataNodes(GENERAL_TEST_DATASPACE, 'anchor4',"/test-tree/branch[@name='left']/nest", FetchDescendantsOption.DIRECT_CHILDREN_ONLY)[0].leaves['birds'] as List
             assert birdsName.size() == 3
             assert birdsName.containsAll('Night Owl', 'Raven', 'Crow')
+    }
+
+    def 'Get anchors ordering with pagination.'() {
+
+    given:
+        def orderingTestDataspace =
+            'ordering-test-dataspace-' + System.currentTimeMillis()
+
+        cpsDataspaceService.createDataspace(
+            orderingTestDataspace
+        )
+
+        createStandardBookStoreSchemaSet(
+            orderingTestDataspace,
+            'someSchemaSet'
+        )
+
+        objectUnderTest.createAnchor(orderingTestDataspace, 'someSchemaSet', 'anchor-e')
+        objectUnderTest.createAnchor(orderingTestDataspace, 'someSchemaSet', 'anchor-d')
+        objectUnderTest.createAnchor(orderingTestDataspace, 'someSchemaSet', 'anchor-c')
+        objectUnderTest.createAnchor(orderingTestDataspace, 'someSchemaSet', 'anchor-b')
+        objectUnderTest.createAnchor(orderingTestDataspace, 'someSchemaSet', 'anchor-a')
+
+    when:
+        def page1 = objectUnderTest.getAnchors(orderingTestDataspace, null, 1, 2)
+        def page2 = objectUnderTest.getAnchors(orderingTestDataspace, null, 2, 2)
+        def page3 = objectUnderTest.getAnchors(orderingTestDataspace, null, 3, 2)
+        def filteredPage = objectUnderTest.getAnchors(orderingTestDataspace, ['someSchemaSet'], 1, 2)
+
+    then:
+        page1.size() == 2
+        page2.size() == 2
+        page3.size() == 1
+        filteredPage.size() == 2
+
+        page1*.name == ['anchor-a', 'anchor-b']
+        page2*.name == ['anchor-c', 'anchor-d']
+        page3*.name == ['anchor-e']
+
+        filteredPage*.name == ['anchor-a', 'anchor-b']
+        (page1 + page2 + page3).size() == 5
+        (page1 + page2 + page3)*.name == [
+            'anchor-a',
+            'anchor-b',
+            'anchor-c',
+            'anchor-d',
+            'anchor-e'
+    ]
+
+        cleanup:
+        try {
+            cpsModuleService.deleteSchemaSet(
+                    orderingTestDataspace,
+                    'someSchemaSet',
+                    CASCADE_DELETE_ALLOWED
+            )
+        } catch (Exception ignored) {
+            // ignored during test cleanup
+        }
+
+        try {
+            cpsDataspaceService.deleteDataspace(
+                    orderingTestDataspace
+            )
+        } catch (Exception ignored) {
+            // ignored during test cleanup
+        }
+
     }
 }

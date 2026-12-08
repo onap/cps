@@ -21,6 +21,7 @@
  * ============LICENSE_END=========================================================
  */
 
+
 package org.onap.cps.ri;
 
 import jakarta.transaction.Transactional;
@@ -135,7 +136,9 @@ public class CpsAdminPersistenceServiceImpl implements CpsAdminPersistenceServic
             anchorEntities = anchorRepository.getByDataspaceIdAndSchemaSetNameIn(dataspaceEntity,
                     schemaSetNames, pageable);
         }
-        return anchorEntities.stream().map(CpsAdminPersistenceServiceImpl::toAnchor).collect(Collectors.toSet());
+        return anchorEntities.stream()
+        .map(CpsAdminPersistenceServiceImpl::toAnchor)
+        .toList();
     }
 
     @Override
