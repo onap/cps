@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2023-2025 Nordix Foundation
- *  Modifications Copyright (C) 2024 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2024-2026 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the 'License');
  *  you may not use this file except in compliance with the License.
@@ -146,5 +146,50 @@ class AnchorServiceIntegrationSpec extends FunctionalSpecBase {
             def birdsName = cpsDataService.getDataNodes(GENERAL_TEST_DATASPACE, 'anchor4',"/test-tree/branch[@name='left']/nest", FetchDescendantsOption.DIRECT_CHILDREN_ONLY)[0].leaves['birds'] as List
             assert birdsName.size() == 3
             assert birdsName.containsAll('Night Owl', 'Raven', 'Crow')
+    }
+
+    def 'Get anchors ordering with pagination.'() {
+        given: 'five anchors are created in reverse alphabetical order across two schema sets'
+        def orderingTestDataspace = 'BOOKSTORE_DATASPACE_ORDERING_' + System.currentTimeMillis()
+        cpsDataspaceService.createDataspace(orderingTestDataspace)
+        createStandardBookStoreSchemaSet(orderingTestDataspace, 'schemaSetA')
+        createStandardBookStoreSchemaSet(orderingTestDataspace, 'schemaSetB')
+        def anchorsBySchemaSet = [
+                'anchor-e': 'schemaSetA',
+                'anchor-d': 'schemaSetB',
+                'anchor-c': 'schemaSetA',
+                'anchor-b': 'schemaSetB',
+                'anchor-a': 'schemaSetA'
+        ]
+        anchorsBySchemaSet.each { anchorName, schemaSetName ->
+            objectUnderTest.createAnchor(orderingTestDataspace, schemaSetName, anchorName)
+        }
+        when: 'anchors are retrieved across multiple pages and with schema set filtering'
+        def page1 = objectUnderTest.getAnchors(orderingTestDataspace, null, 1, 2)
+        def page2 = objectUnderTest.getAnchors(orderingTestDataspace, null, 2, 2)
+        def page3 = objectUnderTest.getAnchors(orderingTestDataspace, null, 3, 2)
+        def filteredPage1 = objectUnderTest.getAnchors(orderingTestDataspace, ['schemaSetA'], 1, 2)
+        def filteredPage2 = objectUnderTest.getAnchors(orderingTestDataspace, ['schemaSetA'], 2, 2)
+        then: 'each page contains the expected number of anchors'
+        assert page1.size() == 2
+        assert page2.size() == 2
+        assert page3.size() == 1
+        assert filteredPage1.size() == 2
+        assert filteredPage2.size() == 1
+        and: 'anchors are returned in ascending name order'
+        assert page1*.name == ['anchor-a', 'anchor-b']
+        assert page2*.name == ['anchor-c', 'anchor-d']
+        assert page3*.name == ['anchor-e']
+        and: 'schema set filtered pagination preserves ascending order'
+        assert filteredPage1*.name == ['anchor-a', 'anchor-c']
+        assert filteredPage2*.name == ['anchor-e']
+        assert (filteredPage1 + filteredPage2)*.schemaSetName == ['schemaSetA', 'schemaSetA', 'schemaSetA']
+        and: 'all pages together contain the five anchors in ascending order'
+        assert (page1 + page2 + page3)*.name == [
+                'anchor-a', 'anchor-b', 'anchor-c', 'anchor-d', 'anchor-e'
+        ]
+        cleanup: 'the test schema sets, anchors and dataspace are removed'
+        cpsModuleService.deleteSchemaSetsWithCascade(orderingTestDataspace, ['schemaSetA', 'schemaSetB'])
+        cpsDataspaceService.deleteDataspace(orderingTestDataspace)
     }
 }

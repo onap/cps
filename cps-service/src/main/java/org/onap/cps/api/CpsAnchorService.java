@@ -55,14 +55,16 @@ public interface CpsAnchorService {
     Collection<Anchor> getAnchors(String dataspaceName);
 
     /**
-     * Get all anchors in a dataspace. Anchors can be filtered based on schema set names and can be paginated.
+     * Get all anchors in a dataspace, optionally filtered by schema set names and paginated.
+     * Paginated results are returned in ascending order of anchor name.
+     * Unpaginated results have no guaranteed ordering.
      *
-     * @param dataspaceName  dataspaceName
+     * @param dataspaceName dataspaceName
      * @param schemaSetNames schema-set names
      * @param pageIndex      1-based index of the page to retrieve, where 1 returns the first page of results;
-     *                       use {@code null} to disable pagination and return all results
+     *                        use {@code null} to disable pagination and return all results
      * @param pageSize       maximum number of anchors or number of records to return per page;
-     *                       use {@code null} to disable pagination and return all results
+     *                        use {@code null} to disable pagination and return all results
      * @return a collection of anchors
      */
     Collection<Anchor> getAnchors(String dataspaceName, Collection<String> schemaSetNames,

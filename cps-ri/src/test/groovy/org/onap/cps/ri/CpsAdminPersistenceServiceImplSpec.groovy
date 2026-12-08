@@ -101,4 +101,28 @@ class CpsAdminPersistenceServiceImplSpec extends Specification {
             assert result.size() == 1
             assert result[0].name == 'some-anchor'
     }
+
+    def 'Get anchors with pagination from a dataspace.'() {
+        given: 'the repository returns anchors for the paginated query'
+        mockAnchorRepository.getByDataspace(dataspaceEntity, _ as PageRequest) >> [
+                anchorEntity,
+                AnchorEntity.builder()
+                        .name('other-anchor')
+                        .dataspace(dataspaceEntity)
+                        .schemaSet(schemaSetEntity)
+                        .build()
+        ]
+        when: 'anchors are retrieved with pagination (page 2, size 2)'
+        def result = objectUnderTest.getAnchors('some-dataspace', [], new PaginationOption(2, 2))
+        then: 'the repository receives the zero-based page index'
+        1 * mockAnchorRepository.getByDataspace(dataspaceEntity, {
+            it.pageNumber == 1 && it.pageSize == 2 && it.sort.unsorted
+        }) >> [anchorEntity, AnchorEntity.builder()
+                .name('other-anchor')
+                .dataspace(dataspaceEntity)
+                .schemaSet(schemaSetEntity)
+                .build()]
+        and: 'the expected anchors are returned'
+        assert result*.name == ['some-anchor', 'other-anchor']
+    }
 }
