@@ -114,7 +114,7 @@ schemaSetBySchemaSetName:
 
 anchorsByDataspace:
   get:
-    description: Read all anchors, given a dataspace
+    description: Read all anchors, given a dataspace. When pagination parameters are supplied, anchors are returned in ascending order of anchor name.
     tags:
       - cps-admin
     summary: Get anchors

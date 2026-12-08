@@ -23,11 +23,9 @@
 
 package org.onap.cps.ri;
 
-import jakarta.transaction.Transactional;
 import java.util.Collection;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.apache.commons.collections4.CollectionUtils;
 import org.onap.cps.api.exceptions.AlreadyDefinedException;
 import org.onap.cps.api.exceptions.DataspaceInUseException;
@@ -45,6 +43,10 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
@@ -135,7 +137,9 @@ public class CpsAdminPersistenceServiceImpl implements CpsAdminPersistenceServic
             anchorEntities = anchorRepository.getByDataspaceIdAndSchemaSetNameIn(dataspaceEntity,
                     schemaSetNames, pageable);
         }
-        return anchorEntities.stream().map(CpsAdminPersistenceServiceImpl::toAnchor).collect(Collectors.toSet());
+        return anchorEntities.stream()
+        .map(CpsAdminPersistenceServiceImpl::toAnchor)
+        .toList();
     }
 
     @Override
