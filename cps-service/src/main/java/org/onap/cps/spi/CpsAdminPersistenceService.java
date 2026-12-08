@@ -24,6 +24,7 @@
 package org.onap.cps.spi;
 
 import java.util.Collection;
+
 import org.onap.cps.api.exceptions.AlreadyDefinedException;
 import org.onap.cps.api.model.Anchor;
 import org.onap.cps.api.model.Dataspace;
@@ -90,14 +91,19 @@ public interface CpsAdminPersistenceService {
      */
     Collection<Anchor> getAnchors(String dataspaceName);
 
-    /**
-     * Read anchors from a dataspace. Anchors can be filtered using schema set name and paginated.
-     *
-     * @param dataspaceName dataspace name
-     * @param schemaSetNames schema-set names
-     * @param paginationOption pagination option
-     * @return a collection of anchors
-     */
+/**
+ * Read anchors from a dataspace.
+ * Anchors can be filtered using schema set name
+ * and paginated.
+ *
+ * When pagination is applied, anchors are returned
+ * in ascending order of anchor name.
+ *
+ * @param dataspaceName dataspace name
+ * @param schemaSetNames schema-set names
+ * @param paginationOption pagination option
+ * @return a collection of anchors
+ */
     Collection<Anchor> getAnchors(String dataspaceName, final Collection<String> schemaSetNames,
                                   PaginationOption paginationOption);
 
