@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020 Pantheon.tech
- *  Modifications Copyright (C) 2021-2023 Nordix Foundation
+ *  Modifications Copyright (C) 2021-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2022-2025 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -41,6 +41,7 @@ import org.onap.cps.rest.controller.DataRestController;
 import org.onap.cps.rest.controller.DeltaRestController;
 import org.onap.cps.rest.controller.QueryRestController;
 import org.onap.cps.rest.model.ErrorMessage;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -54,15 +55,34 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class CpsRestExceptionHandler {
 
+    private static final String CHECK_LOGS_FOR_DETAILS = "Check logs for details.";
+
     /**
      * Default exception handler.
+     * Returns a generic message so the text of unexpected exceptions is never exposed.
      *
      * @param exception the exception to handle
      * @return response with response code 500.
      */
     @ExceptionHandler
     public static ResponseEntity<Object> handleInternalServerErrorExceptions(final Exception exception) {
-        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, exception);
+        log.error("Unexpected exception occurred", exception);
+        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error occurred.",
+            CHECK_LOGS_FOR_DETAILS);
+    }
+
+    /**
+     * Exception handler for data access exceptions.
+     * Returns a generic message so backend SQL or driver details are never exposed.
+     *
+     * @param dataAccessException the data access exception to handle
+     * @return response with response code 400.
+     */
+    @ExceptionHandler({DataAccessException.class})
+    public static ResponseEntity<Object> handleDataAccessExceptions(final DataAccessException dataAccessException) {
+        log.error("Data access exception occurred", dataAccessException);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Request resulted in invalid query.",
+            CHECK_LOGS_FOR_DETAILS);
     }
 
     @ExceptionHandler({ModelValidationException.class, DataValidationException.class, CpsAdminException.class,
@@ -92,11 +112,17 @@ public class CpsRestExceptionHandler {
         if (exception.getCause() != null || !(exception instanceof CpsException)) {
             log.error("Exception occurred", exception);
         }
+        final String details = exception instanceof CpsException ? ((CpsException) exception).getDetails()
+            : CHECK_LOGS_FOR_DETAILS;
+        return buildErrorResponse(status, exception.getMessage(), details);
+    }
+
+    private static ResponseEntity<Object> buildErrorResponse(final HttpStatus status, final String message,
+                                                             final String details) {
         final var errorMessage = new ErrorMessage();
         errorMessage.setStatus(status.toString());
-        errorMessage.setMessage(exception.getMessage());
-        errorMessage.setDetails(exception instanceof CpsException ? ((CpsException) exception).getDetails()
-            : "Check logs for details.");
+        errorMessage.setMessage(message);
+        errorMessage.setDetails(details);
         return new ResponseEntity<>(errorMessage, status);
     }
 }

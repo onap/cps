@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020 Pantheon.tech
- *  Modifications Copyright (C) 2021-2025 Nordix Foundation
+ *  Modifications Copyright (C) 2021-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2021 Bell Canada.
  *  Modifications Copyright (C) 2025-2026 Deutsche Telekom AG
  *  ================================================================================
@@ -51,6 +51,7 @@ import org.spockframework.spring.SpringBean
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.dao.InvalidDataAccessApiUsageException
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import spock.lang.Shared
@@ -122,8 +123,8 @@ class CpsRestExceptionHandlerSpec extends Specification {
         when: 'runtime exception is thrown by the service'
             setupTestException(new IllegalStateException(errorMessage))
             def response = performTestRequest()
-        then: 'an HTTP Internal Server Error response is returned with correct message and details'
-            assertTestResponse(response, INTERNAL_SERVER_ERROR, errorMessage, null)
+        then: 'an HTTP Internal Server Error response is returned with a generic message and details'
+            assertTestResponse(response, INTERNAL_SERVER_ERROR, 'Internal error occurred.', 'Check logs for details.')
     }
 
     def 'Get request with generic CPS exception returns HTTP Status Internal Server Error'() {
@@ -132,6 +133,16 @@ class CpsRestExceptionHandlerSpec extends Specification {
             def response = performTestRequest()
         then: 'an HTTP Internal Server Error response is returned with correct message and details'
             assertTestResponse(response, INTERNAL_SERVER_ERROR, errorMessage, errorDetails)
+    }
+
+    def 'Get request with data access exception.'() {
+        when: 'data access exception with sql text is thrown by the service'
+            setupTestException(new InvalidDataAccessApiUsageException('select * from some_table where secret = 1'))
+            def response = performTestRequest()
+        then: 'an HTTP Bad Request response is returned with a generic message and details'
+            assertTestResponse(response, BAD_REQUEST, 'Request resulted in invalid query.', 'Check logs for details.')
+        and: 'the response does not contain the sql text'
+            assert !response.contentAsString.contains('some_table')
     }
 
     def 'Get request with no data found CPS exception returns HTTP Status Not Found'() {
