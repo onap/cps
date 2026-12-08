@@ -47,13 +47,14 @@ public interface AnchorRepository extends JpaRepository<AnchorEntity, Long> {
 
     Collection<AnchorEntity> findAllByDataspace(DataspaceEntity dataspaceEntity);
 
-    Page<AnchorEntity> findAllByDataspace(DataspaceEntity dataspaceEntity, Pageable pageable);
+    Page<AnchorEntity> findAllByDataspaceOrderByNameAsc(DataspaceEntity dataspaceEntity, Pageable pageable);
 
     Collection<AnchorEntity> findAllBySchemaSet(SchemaSetEntity schemaSetEntity);
 
     @Query(value = "SELECT anchor.* FROM anchor"
                   + " JOIN schema_set ON anchor.schema_set_id = schema_set.id"
-                  + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)",
+                  + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)"
+                  + " ORDER BY anchor.name ASC",
         countQuery = "SELECT count(anchor.id) FROM anchor"
                   + " JOIN schema_set ON anchor.schema_set_id = schema_set.id"
                   + " WHERE anchor.dataspace_id = :dataspaceId AND schema_set.name IN (:schemaSetNames)",
@@ -129,6 +130,6 @@ public interface AnchorRepository extends JpaRepository<AnchorEntity, Long> {
     void updateAnchorSchemaSetId(@Param("schemaSetId") int schemaSetId, @Param("anchorId") long anchorId);
 
     default Collection<AnchorEntity> getByDataspace(DataspaceEntity dataspaceEntity, Pageable pageable) {
-        return findAllByDataspace(dataspaceEntity, pageable).getContent();
+        return findAllByDataspaceOrderByNameAsc(dataspaceEntity, pageable).getContent();
     }
 }
