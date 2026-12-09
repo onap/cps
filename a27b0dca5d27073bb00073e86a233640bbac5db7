@@ -382,6 +382,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7bed9ab4_71b9e9d9",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-09T08:24:05Z",
+      "side": 1,
+      "message": "It\u0027s true that the old dry-run tests call /v1/... URLs and the new ones call /v2/..., but that difference doesn\u0027t make them test different code.\n\nOne operation serves both versions. In openapi.yml, /{apiVersion}/.../nodes and /{apiVersion}/.../list-nodes both point to the same operations in cpsData.yml. The version is only a path parameter (enum: [v1, v2]). The v1-only list-nodes entry in cpsDataV1Deprecated.yml covers just delete, which this change doesn\u0027t touch.\nOne controller method serves both. createNode, addListElements, updateNodeLeaves, replaceNode and replaceListContent each take apiVersion but never use it. A v1 call and a v2 call run the same code.\nSo the five Validate data using … API tests (spec lines 204, 304, 441, 487, 572) test exactly what the JSON rows of the new \u0027V2 dry-run mutation for #scenario.\u0027 table test. The only change is v1 instead of v2 in the URL. Keeping both is still duplication.",
+      "parentUuid": "cf25dbc6_86b29873",
+      "range": {
+        "startLine": 112,
+        "startChar": 12,
+        "endLine": 112,
+        "endChar": 45
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "416ec38d_e8a053e2",
@@ -424,6 +448,29 @@
         "startChar": 0,
         "endLine": 142,
         "endChar": 54
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd226b6b_2b56e2ef",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-09T08:24:05Z",
+      "side": 1,
+      "message": "\u0027Create a node: #scenario.\u0027, \u0027Replace data node tree: #scenario.\u0027 and similar tests use v1 URLs and largely overlap the new \u0027V2 mutation response\u0027 table.",
+      "range": {
+        "startLine": 173,
+        "startChar": 12,
+        "endLine": 173,
+        "endChar": 55
       },
       "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"

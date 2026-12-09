@@ -82,6 +82,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ea63a31_74bb0dc8",
+        "filename": "cps-rest/docs/openapi/components.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 656,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-09T08:24:05Z",
+      "side": 1,
+      "message": "ok then it should be removed",
+      "parentUuid": "15d6fbd0_966cfeec",
+      "range": {
+        "startLine": 656,
+        "startChar": 4,
+        "endLine": 656,
+        "endChar": 7
+      },
+      "revId": "6418c923e2625b492cb0ea58852a8550bdbe3612",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a52730c0_80d81a2f",
