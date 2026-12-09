@@ -36,19 +36,21 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * Exception handler for ProvMns Controller only.
+ * Exception handler for ProvMnS Controller only.
  */
 @Slf4j
 @RestControllerAdvice(assignableTypes = {ProvMnSController.class, ProvMnSExtensionsController.class})
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class ProvMnSRestExceptionHandler {
 
+    private static final String DEFAULT_ERROR_TYPE = "APPLICATION_LAYER_ERROR";
+
     private static final Map<Integer, String> PROVMNS_ERROR_TYPE_PER_ERROR_CODE = Map.of(
         HttpStatus.BAD_REQUEST.value(), "VALIDATION_ERROR",
-        HttpStatus.CONFLICT.value(), "APPLICATION_LAYER_ERROR",
-        HttpStatus.GATEWAY_TIMEOUT.value(), "APPLICATION_LAYER_ERROR",
-        HttpStatus.INTERNAL_SERVER_ERROR.value(), "APPLICATION_LAYER_ERROR",
-        HttpStatus.NOT_ACCEPTABLE.value(), "APPLICATION_LAYER_ERROR",
+        HttpStatus.CONFLICT.value(), DEFAULT_ERROR_TYPE,
+        HttpStatus.GATEWAY_TIMEOUT.value(), DEFAULT_ERROR_TYPE,
+        HttpStatus.INTERNAL_SERVER_ERROR.value(), DEFAULT_ERROR_TYPE,
+        HttpStatus.NOT_ACCEPTABLE.value(), DEFAULT_ERROR_TYPE,
         HttpStatus.NOT_FOUND.value(), "IE_NOT_FOUND",
         HttpStatus.CONTENT_TOO_LARGE.value(), "SERVER_LIMITATION",
         HttpStatus.UNPROCESSABLE_CONTENT.value(), "SERVER_LIMITATION"
@@ -76,27 +78,31 @@ public class ProvMnSRestExceptionHandler {
         }
     }
 
+    private static String getErrorType(final HttpStatus httpStatus) {
+        return PROVMNS_ERROR_TYPE_PER_ERROR_CODE.getOrDefault(httpStatus.value(), DEFAULT_ERROR_TYPE);
+    }
+
     private static ResponseEntity<Object> provMnSErrorResponsePatch(final HttpStatus httpStatus,
                                                                     final String title,
                                                                     final String badOp) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
-        final ErrorResponsePatch errorResponsePatch = new ErrorResponsePatch(type, badOp);
+        final String errorType = getErrorType(httpStatus);
+        final ErrorResponsePatch errorResponsePatch = new ErrorResponsePatch(errorType, badOp);
         errorResponsePatch.setStatus(String.valueOf(httpStatus.value()));
         errorResponsePatch.setTitle(title);
         return new ResponseEntity<>(errorResponsePatch, httpStatus);
     }
 
     private static ResponseEntity<Object> provMnSErrorResponseGet(final HttpStatus httpStatus, final String title) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
-        final ErrorResponseGet errorResponseGet = new ErrorResponseGet(type);
+        final String errorType = getErrorType(httpStatus);
+        final ErrorResponseGet errorResponseGet = new ErrorResponseGet(errorType);
         errorResponseGet.setStatus(String.valueOf(httpStatus.value()));
         errorResponseGet.setTitle(title);
         return new ResponseEntity<>(errorResponseGet, httpStatus);
     }
 
     private static ResponseEntity<Object> provMnSErrorResponseDefault(final HttpStatus httpStatus, final String title) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
-        final ErrorResponseDefault errorResponseDefault = new ErrorResponseDefault(type);
+        final String errorType = getErrorType(httpStatus);
+        final ErrorResponseDefault errorResponseDefault = new ErrorResponseDefault(errorType);
         errorResponseDefault.setStatus(String.valueOf(httpStatus.value()));
         errorResponseDefault.setTitle(title);
         return new ResponseEntity<>(errorResponseDefault, httpStatus);
