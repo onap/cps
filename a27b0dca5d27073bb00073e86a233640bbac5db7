@@ -123,6 +123,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fed6a162_56c49d3f",
+        "filename": "cps-rest/docs/openapi/components.yml",
+        "patchSetId": 4
+      },
+      "lineNbr": 656,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-09T07:48:44Z",
+      "side": 1,
+      "message": "Yes",
+      "parentUuid": "d5dd8308_cfad088a",
+      "range": {
+        "startLine": 656,
+        "startChar": 3,
+        "endLine": 656,
+        "endChar": 7
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "77b4b830_0e189b05",
@@ -324,6 +348,30 @@
       "writtenOn": "2026-12-02T14:44:52Z",
       "side": 1,
       "message": "repeats the five existing dry-run tests:\n\u0027Validate data using create a node API.\u0027\n\u0027Validate data using Save list elements API\u0027\n\u0027Validate data using Update a node API.\u0027\n\u0027Validate data using Replace data node API.\u0027\n\u0027Validate data using Replace list content API.\u0027\n\nThe new table also repeats most of the existing status-code checks. Either remove the old dry-run tests or add the XML case to them. Keeping both sets adds maintenance cost.",
+      "range": {
+        "startLine": 112,
+        "startChar": 12,
+        "endLine": 112,
+        "endChar": 45
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cf25dbc6_86b29873",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-09T07:48:44Z",
+      "side": 1,
+      "message": "The existing dry-run tests are specific to V1 APIs, while the new tests validate V2 APIs functionality. so can\u0027t removed old dry-run test and XML cases are already added in new tests.",
+      "parentUuid": "beea58f6_3b27238e",
       "range": {
         "startLine": 112,
         "startChar": 12,

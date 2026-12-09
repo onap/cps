@@ -58,6 +58,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "15d6fbd0_966cfeec",
+        "filename": "cps-rest/docs/openapi/components.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 656,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-09T07:48:44Z",
+      "side": 1,
+      "message": "No, it is not used",
+      "parentUuid": "89b7237a_ebb87b6c",
+      "range": {
+        "startLine": 656,
+        "startChar": 4,
+        "endLine": 656,
+        "endChar": 7
+      },
+      "revId": "6418c923e2625b492cb0ea58852a8550bdbe3612",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a52730c0_80d81a2f",
