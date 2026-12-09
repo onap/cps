@@ -43,6 +43,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @NoArgsConstructor(access = AccessLevel.PACKAGE)
 public class ProvMnSRestExceptionHandler {
 
+    private static final String DEFAULT_ERROR_TYPE = "APPLICATION_LAYER_ERROR";
+
     private static final Map<Integer, String> PROVMNS_ERROR_TYPE_PER_ERROR_CODE = Map.of(
         HttpStatus.BAD_REQUEST.value(), "VALIDATION_ERROR",
         HttpStatus.CONFLICT.value(), "APPLICATION_LAYER_ERROR",
@@ -76,10 +78,14 @@ public class ProvMnSRestExceptionHandler {
         }
     }
 
+    private static String getErrorType(final HttpStatus httpStatus) {
+        return PROVMNS_ERROR_TYPE_PER_ERROR_CODE.getOrDefault(httpStatus.value(), DEFAULT_ERROR_TYPE);
+    }
+
     private static ResponseEntity<Object> provMnSErrorResponsePatch(final HttpStatus httpStatus,
                                                                     final String title,
                                                                     final String badOp) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
+        final String type = getErrorType(httpStatus);
         final ErrorResponsePatch errorResponsePatch = new ErrorResponsePatch(type, badOp);
         errorResponsePatch.setStatus(String.valueOf(httpStatus.value()));
         errorResponsePatch.setTitle(title);
@@ -87,7 +93,7 @@ public class ProvMnSRestExceptionHandler {
     }
 
     private static ResponseEntity<Object> provMnSErrorResponseGet(final HttpStatus httpStatus, final String title) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
+        final String type = getErrorType(httpStatus);
         final ErrorResponseGet errorResponseGet = new ErrorResponseGet(type);
         errorResponseGet.setStatus(String.valueOf(httpStatus.value()));
         errorResponseGet.setTitle(title);
@@ -95,7 +101,7 @@ public class ProvMnSRestExceptionHandler {
     }
 
     private static ResponseEntity<Object> provMnSErrorResponseDefault(final HttpStatus httpStatus, final String title) {
-        final String type = PROVMNS_ERROR_TYPE_PER_ERROR_CODE.get(httpStatus.value());
+        final String type = getErrorType(httpStatus);
         final ErrorResponseDefault errorResponseDefault = new ErrorResponseDefault(type);
         errorResponseDefault.setStatus(String.valueOf(httpStatus.value()));
         errorResponseDefault.setTitle(title);
