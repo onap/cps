@@ -127,6 +127,30 @@
       },
       "revId": "6418c923e2625b492cb0ea58852a8550bdbe3612",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cf5bb5ac_5becae8e",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 6
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-10T14:42:11Z",
+      "side": 1,
+      "message": "I have merged the five V1 dry-run tests into the V2 dry-run test and removed five old dry-run tests.",
+      "parentUuid": "a52730c0_80d81a2f",
+      "range": {
+        "startLine": 112,
+        "startChar": 12,
+        "endLine": 112,
+        "endChar": 45
+      },
+      "revId": "6418c923e2625b492cb0ea58852a8550bdbe3612",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }

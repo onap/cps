@@ -474,6 +474,30 @@
       },
       "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ef224d0_3641c1e8",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/controller/DataRestControllerSpec.groovy",
+        "patchSetId": 4
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 8523
+      },
+      "writtenOn": "2026-12-10T14:42:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bd226b6b_2b56e2ef",
+      "range": {
+        "startLine": 173,
+        "startChar": 12,
+        "endLine": 173,
+        "endChar": 55
+      },
+      "revId": "a27b0dca5d27073bb00073e86a233640bbac5db7",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
