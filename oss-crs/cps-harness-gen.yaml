@@ -1,0 +1,55 @@
+# ============LICENSE_START=======================================================
+#  Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
+# ================================================================================
+#  Licensed under the Apache License, Version 2.0 (the "License");
+#  you may not use this file except in compliance with the License.
+#  You may obtain a copy of the License at
+#
+#        http://www.apache.org/licenses/LICENSE-2.0
+#
+#  Unless required by applicable law or agreed to in writing, software
+#  distributed under the License is distributed on an "AS IS" BASIS,
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#  See the License for the specific language governing permissions and
+#  limitations under the License.
+#
+#  SPDX-License-Identifier: Apache-2.0
+# ============LICENSE_END=========================================================
+
+# OSS-CRS compose file for generating CPS fuzz tests with crs-harness-gen-claude-code.
+# Copy this file and cps-litellm-config.yaml into your OSS-CRS checkout. See README.md.
+
+# --- General Settings -------------------------------------------------------
+run_env: local
+docker_registry: local
+
+# --- Infrastructure ---------------------------------------------------------
+oss_crs_infra:
+  cpuset: "0-1"
+  memory: "6G"
+
+# --- CRS (crs-harness-gen-claude-code) -------------------------------------
+# Builder sidecars are declared in crs.yaml and handled automatically by the
+# framework, no separate entry needed.
+crs-harness-gen-claude-code:
+  source:
+    # CHANGE: absolute path to your clone of the CRS, with crs-harness-gen-claude-code.patch applied.
+    local_path: /home/CHANGE_ME/git/crs-harness-gen-claude-code
+  cpuset: "2-7"
+  memory: "12G"
+  llm_budget: 10                                   # USD limit for the LiteLLM proxy
+  additional_env:
+    # The models must be in cps-litellm-config.yaml.
+    # claude-opus-5-5 needs Claude Code 2.1.280 or newer (set by the patch).
+    CRS_AGENT: claude_code
+    ANTHROPIC_MODEL: claude-opus-5-5
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: claude-haiku-4-5-20251001
+    AGENT_TIMEOUT: "3600"                          # seconds, 0 = no limit
+
+# --- LLM Configuration -----------------------------------------------------
+llm_config:
+  litellm:
+    mode: internal
+    internal:
+      # Relative to the directory where you run oss-crs (your OSS-CRS checkout).
+      config_path: ./cps-litellm-config.yaml
