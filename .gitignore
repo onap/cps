@@ -53,3 +53,5 @@ docs/api/swagger/ncmp/
 docs/openapi-generator-cli.jar
 docs/.openapi-generator.lock
 docs/.openapi-gen.*
+# SDNC demo certificates are downloaded by the user, see cps-charts/config/sdnc/certs/README.md
+cps-charts/config/sdnc/certs/keys0.zip
