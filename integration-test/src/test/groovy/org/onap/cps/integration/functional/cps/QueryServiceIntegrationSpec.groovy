@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2023-2025 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the 'License');
@@ -227,6 +227,8 @@ class QueryServiceIntegrationSpec extends FunctionalSpecBase {
             scenario                                                   | cpsPath                                                                || expectedBookTitles
             'one leaf'                                                 | '//books[@price=14]'                                                   || ['The Light Fantastic']
             'one leaf with ">" condition'                              | '//books[@price>14]'                                                   || ['A Book with No Language', 'Annihilation', 'Debian GNU/Linux', 'Matilda', 'The Gruffalo']
+            'one leaf with value larger than integer range'            | '//books[@price>3000000000]'                                           || []
+            'one leaf with "=" value larger than integer range'        | '//books[@price=3000000000]'                                           || []
             'one text'                                                 | '//books/authors[text()="Terry Pratchett"]'                            || ['Good Omens', 'The Colour of Magic', 'The Light Fantastic']
             'more than one leaf'                                       | '//books[@price=12 and @lang="English"]'                               || ['The Colour of Magic']
             'more than one leaf has "OR" condition'                    | '//books[@lang="English" or @price=15]'                                || ['Annihilation', 'Good Omens', 'Matilda', 'The Colour of Magic', 'The Gruffalo', 'The Light Fantastic']
@@ -294,6 +296,7 @@ class QueryServiceIntegrationSpec extends FunctionalSpecBase {
             scenario                           | cpsPath
             'cpsPath that cannot be parsed'    | 'cpsPath that cannot be parsed'
             'String with comparative operator' | '//books[@lang>"German" and @price>10]'
+            'integer value too large'          | '//books[@price=9223372036854775808]'
     }
 
     def 'Cps Path query across anchors with #scenario.'() {
