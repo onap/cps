@@ -24,6 +24,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f43b611b_cea01181",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6e2048c7_b118a57b",
+      "range": {
+        "startLine": 39,
+        "startChar": 25,
+        "endLine": 39,
+        "endChar": 32
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1dcd8695_477a8d70",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-14T14:37:08Z",
       "side": 1,
       "message": "use the new constant here",
+      "range": {
+        "startLine": 50,
+        "startChar": 37,
+        "endLine": 50,
+        "endChar": 62
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e4ff13e_01b3fa7a",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1dcd8695_477a8d70",
       "range": {
         "startLine": 50,
         "startChar": 37,
@@ -70,6 +118,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "faf62d64_d8790f7f",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b6f390f4_49ab35c5",
+      "range": {
+        "startLine": 51,
+        "startChar": 45,
+        "endLine": 51,
+        "endChar": 68
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f36f1db5_3f9c7f84",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-12-14T14:37:08Z",
       "side": 1,
       "message": "use the new constant here",
+      "range": {
+        "startLine": 52,
+        "startChar": 51,
+        "endLine": 52,
+        "endChar": 74
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7aff36c_3a03f3ba",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f36f1db5_3f9c7f84",
       "range": {
         "startLine": 52,
         "startChar": 51,
@@ -116,6 +212,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "88a80fd8_73260ccb",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4c57d55d_a24c194f",
+      "range": {
+        "startLine": 53,
+        "startChar": 44,
+        "endLine": 53,
+        "endChar": 67
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb1d6d90_a5a65590",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-12-14T14:37:08Z",
       "side": 1,
       "message": "NB: errorType",
+      "range": {
+        "startLine": 88,
+        "startChar": 21,
+        "endLine": 88,
+        "endChar": 26
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d25c972c_2c6365f3",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bb1d6d90_a5a65590",
       "range": {
         "startLine": 88,
         "startChar": 21,
@@ -162,6 +306,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "476a972d_736445e2",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b9cbc186_f8eb51d4",
+      "range": {
+        "startLine": 96,
+        "startChar": 21,
+        "endLine": 96,
+        "endChar": 26
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9a02b714_fc423423",
@@ -175,6 +343,30 @@
       "writtenOn": "2026-12-14T14:37:08Z",
       "side": 1,
       "message": "NB: errorType",
+      "range": {
+        "startLine": 104,
+        "startChar": 21,
+        "endLine": 104,
+        "endChar": 26
+      },
+      "revId": "8316d1ed3d3e30a87d8a682eb1160a5d405d7bd1",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a10f876_c07cfdaf",
+        "filename": "cps-ncmp-rest/src/main/java/org/onap/cps/ncmp/rest/controller/ProvMnSRestExceptionHandler.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T08:41:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9a02b714_fc423423",
       "range": {
         "startLine": 104,
         "startChar": 21,
