@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1cc8bef_bb89103c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "my own comments first (before I throw AI at it 😊)",
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cfd2ee7d_6a475c6e",
+        "filename": "cps-path-parser/src/main/java/org/onap/cps/cpspath/parser/CpsPathBuilder.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "ithink actualy format exception would also be caught by this (or would they be caught ealier)\nIf so you need to make the error more generic\n\u0027Incorrect format or too large\u0027 ?",
+      "range": {
+        "startLine": 242,
+        "startChar": 52,
+        "endLine": 242,
+        "endChar": 70
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0db22af8_3f2b40a2",
+        "filename": "cps-path-parser/src/test/groovy/org/onap/cps/cpspath/parser/CpsPathQuerySpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "feels redudnant, given the next text. It also look a bit misleading until I spotted the type was \u0027long\u0027",
+      "range": {
+        "startLine": 61,
+        "startChar": 13,
+        "endLine": 61,
+        "endChar": 34
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a030249_94a31dc3",
+        "filename": "cps-path-parser/src/test/groovy/org/onap/cps/cpspath/parser/CpsPathQuerySpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "test with something that cannot be convert ie \u0027abc\u0027 does tt expose the  i mentioned in the production code?\nOr maybe (also) something more ambiguous ;like \"1E4\" (wil convert to 10000 if using parseDouble",
+      "range": {
+        "startLine": 207,
+        "startChar": 0,
+        "endLine": 207,
+        "endChar": 168
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b379d88_cf8b7f18",
+        "filename": "cps-ri/src/main/java/org/onap/cps/ri/repository/FragmentQueryBuilder.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "ths is to cover longs yes?",
+      "range": {
+        "startLine": 259,
+        "startChar": 41,
+        "endLine": 259,
+        "endChar": 44
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cbaf126e_04c22761",
+        "filename": "integration-test/src/test/groovy/org/onap/cps/integration/functional/cps/QueryServiceIntegrationSpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 230,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-15T16:50:26Z",
+      "side": 1,
+      "message": "that must be some special book 😄",
+      "range": {
+        "startLine": 230,
+        "startChar": 89,
+        "endLine": 230,
+        "endChar": 99
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
