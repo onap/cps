@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2021-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2021-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2023 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -52,17 +52,20 @@ class CpsPathQuerySpec extends Specification {
             assert result.leafConditions[0].name() == expectedLeafName
             assert result.leafConditions[0].value() == expectedLeafValue
         where: 'the following data is used'
-            scenario               | cpsPath                                                    || expectedXpathPrefix                             | expectedLeafName       | expectedLeafValue
-            'leaf of type String'  | '/parent/child[@common-leaf-name="common-leaf-value"]'     || '/parent/child'                                 | 'common-leaf-name'     | 'common-leaf-value'
-            'leaf of type String'  | '/parent/child[@common-leaf-name=\'common-leaf-value\']'   || '/parent/child'                                 | 'common-leaf-name'     | 'common-leaf-value'
-            'leaf of type Integer' | '/parent/child[@common-leaf-name-int=5]'                   || '/parent/child'                                 | 'common-leaf-name-int' | 5
-            'spaces around ='      | '/parent/child[@common-leaf-name-int = 5]'                 || '/parent/child'                                 | 'common-leaf-name-int' | 5
-            'key in top container' | '/parent[@common-leaf-name-int=5]'                         || '/parent'                                       | 'common-leaf-name-int' | 5
-            'parent list'          | '/shops/shop[@id=1]/categories[@id=1]/book[@title="Dune"]' || "/shops/shop[@id='1']/categories[@id='1']/book" | 'title'                | 'Dune'
-            "' in double quote"    | '/parent[@common-leaf-name="leaf\'value"]'                 || '/parent'                                       | 'common-leaf-name'     | "leaf'value"
-            "' in single quote"    | "/parent[@common-leaf-name='leaf''value']"                 || '/parent'                                       | 'common-leaf-name'     | "leaf'value"
-            '" in double quote'    | '/parent[@common-leaf-name="leaf""value"]'                 || '/parent'                                       | 'common-leaf-name'     | 'leaf"value'
-            '" in single quote'    | '/parent[@common-leaf-name=\'leaf"value\']'                || '/parent'                                       | 'common-leaf-name'     | 'leaf"value'
+            scenario                | cpsPath                                                     || expectedXpathPrefix                             | expectedLeafName        | expectedLeafValue
+            'leaf of type String'   | '/parent/child[@common-leaf-name="common-leaf-value"]'      || '/parent/child'                                 | 'common-leaf-name'      | 'common-leaf-value'
+            'leaf of type String'   | '/parent/child[@common-leaf-name=\'common-leaf-value\']'    || '/parent/child'                                 | 'common-leaf-name'      | 'common-leaf-value'
+            'leaf of type Integer'  | '/parent/child[@common-leaf-name-int=5]'                    || '/parent/child'                                 | 'common-leaf-name-int'  | 5
+            'largest Integer'       | '/parent/child[@common-leaf-name-int=2147483647]'           || '/parent/child'                                 | 'common-leaf-name-int'  | 2147483647
+            'smallest Long'         | '/parent/child[@common-leaf-name-long=2147483648]'          || '/parent/child'                                 | 'common-leaf-name-long' | 2147483648L
+            'largest Long'          | '/parent/child[@common-leaf-name-long=9223372036854775807]' || '/parent/child'                                 | 'common-leaf-name-long' | 9223372036854775807L
+            'spaces around ='       | '/parent/child[@common-leaf-name-int = 5]'                  || '/parent/child'                                 | 'common-leaf-name-int'  | 5
+            'key in top container'  | '/parent[@common-leaf-name-int=5]'                          || '/parent'                                       | 'common-leaf-name-int'  | 5
+            'parent list'           | '/shops/shop[@id=1]/categories[@id=1]/book[@title="Dune"]'  || "/shops/shop[@id='1']/categories[@id='1']/book" | 'title'                 | 'Dune'
+            "' in double quote"     | '/parent[@common-leaf-name="leaf\'value"]'                  || '/parent'                                       | 'common-leaf-name'      | "leaf'value"
+            "' in single quote"     | "/parent[@common-leaf-name='leaf''value']"                  || '/parent'                                       | 'common-leaf-name'      | "leaf'value"
+            '" in double quote'     | '/parent[@common-leaf-name="leaf""value"]'                  || '/parent'                                       | 'common-leaf-name'      | 'leaf"value'
+            '" in single quote'     | '/parent[@common-leaf-name=\'leaf"value\']'                 || '/parent'                                       | 'common-leaf-name'      | 'leaf"value'
     }
 
     def 'Parse cps path of type ends with a #scenario.'() {
@@ -200,6 +203,9 @@ class CpsPathQuerySpec extends Specification {
             'operators'         | 'dangling operator'                      | '/parent/child[@a=5 and]'                                   || "expecting '@'"
             'predicate_logic'   | 'included or expression'                 | '/parent/child[@a=5 or 1=1]'                                || "expecting '@'"
             'predicate_logic'   | 'float value'                            | '/parent/child[@someFloat=5.0]'                             || 'Unsupported comparison value'
+            'predicate_logic'   | 'integer value too large'                | '/parent/child[@someInt=9223372036854775808]'               || 'Integer value is too large'
+            'predicate_logic'   | 'exponent value'                         | '/parent/child[@someInt=1E4]'                               || 'Unsupported comparison value'
+            'predicate_logic'   | 'unquoted text value'                    | '/parent/child[@someInt=abc]'                               || 'Unsupported comparison value'
             'predicate_logic'   | 'missing attribute value'                | '//child[@int-leaf=5 and @name]'                            || 'Unsupported comparison value'
             'predicate_syntax'  | 'missing value'                          | '/parent/child[]'                                           || "no viable alternative at input '[]'"
             'predicate_syntax'  | 'unclosed value'                         | '/parent/child[@attr=\'val\''                               || "expecting {']', 'and', 'or'}"

@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2022-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2022-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2023 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -254,8 +254,9 @@ public class FragmentQueryBuilder {
             sqlStringBuilder.append(" AND (");
             final Queue<String> booleanOperatorsQueue = new LinkedList<>(cpsPathQuery.getBooleanOperators());
             cpsPathQuery.getLeafConditions().forEach(leafCondition -> {
-                if (leafCondition.value() instanceof Integer) {
-                    sqlStringBuilder.append("(attributes ->> '").append(leafCondition.name()).append("')\\:\\:int");
+                if (leafCondition.value() instanceof Integer || leafCondition.value() instanceof Long) {
+                    sqlStringBuilder.append("(attributes ->> '").append(leafCondition.name())
+                        .append("')\\:\\:bigint");
                     sqlStringBuilder.append(leafCondition.operator());
                     sqlStringBuilder.append(leafCondition.value());
                 } else {
