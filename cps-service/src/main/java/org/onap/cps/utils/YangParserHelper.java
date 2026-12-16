@@ -103,6 +103,7 @@ public class YangParserHelper {
         return parsedXmlData;
     }
 
+    @SuppressFBWarnings(value = "DCN_NULLPOINTER_EXCEPTION", justification = "Problem originates in 3PP code")
     private ContainerNode parseJsonData(final String jsonData,
                                         final SchemaContext schemaContext,
                                         final String parentNodeXpath) {
@@ -133,7 +134,8 @@ public class YangParserHelper {
 
         try (jsonParserStream) {
             jsonParserStream.parse(jsonReader);
-        } catch (final IOException | JsonSyntaxException | IllegalStateException | IllegalArgumentException exception) {
+        } catch (final IOException | JsonSyntaxException | IllegalStateException | IllegalArgumentException
+                       | NullPointerException exception) {
             throw new DataValidationException(
                     DATA_VALIDATION_FAILURE_MESSAGE, "Failed to parse json data. " + exception.getMessage(), exception);
         }

@@ -1,6 +1,6 @@
 /*
  * ============LICENSE_START=======================================================
- *  Copyright (C) 2024-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2024-2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -87,6 +87,9 @@ class YangParserHelperSpec extends Specification {
             '{incomplete json'                                                                   | ContentType.JSON | 'incomplete json'
             '{"test:bookstore": {"address": "Parnell st." }}'                                    | ContentType.JSON | 'json with un-modelled data'
             '{" }'                                                                               | ContentType.JSON | 'json with syntax exception'
+            '{"stores:bookstore": {"bookstore-name": null}}'                                     | ContentType.JSON | 'json with null leaf value'
+            '{"stores:bookstore": {"bookstore-name": [null]}}'                                   | ContentType.JSON | 'json with null in leaf array'
+            '{"stores:bookstore": {"bookstore-name": [,]}}'                                      | ContentType.JSON | 'json with empty list items'
             '<data>'                                                                             | ContentType.XML  | 'incomplete xml'
             '<data><bookstore><bookstore-anything>blabla</bookstore-anything></bookstore</data>' | ContentType.XML  | 'xml with invalid model'
             ''                                                                                   | ContentType.XML  | 'empty xml'
