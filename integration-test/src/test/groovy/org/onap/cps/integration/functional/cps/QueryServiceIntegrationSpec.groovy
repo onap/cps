@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2023-2025 OpenInfra Foundation Europe. All rights reserved.
+ *  Copyright (C) 2023-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2023-2025 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the 'License');
@@ -33,6 +33,7 @@ import org.onap.cps.integration.base.FunctionalSpecBase
 import org.onap.cps.api.parameters.FetchDescendantsOption
 import org.onap.cps.api.parameters.PaginationOption
 import org.onap.cps.api.exceptions.CpsPathException
+import org.onap.cps.utils.ContentType
 
 class QueryServiceIntegrationSpec extends FunctionalSpecBase {
 
@@ -240,6 +241,23 @@ class QueryServiceIntegrationSpec extends FunctionalSpecBase {
             'leaf and contains'                                        | '//books[contains(@price,"13")]'                                       || ['Good Omens']
     }
 
+    def 'Cps Path query on a leaf with a value larger than the integer range using #scenario.'() {
+        given: 'a book with a price larger than the integer range'
+            def json = '{"books": [ {"title":"Expensive Book", "price":3000000000} ] }'
+            cpsDataService.saveListElements(FUNCTIONAL_TEST_DATASPACE_1, BOOKSTORE_ANCHOR_1, '/bookstore/categories[@code=1]', json, OffsetDateTime.now(), ContentType.JSON)
+        when: 'a query is executed to get the books by the given cps path'
+            def result = objectUnderTest.queryDataNodes(FUNCTIONAL_TEST_DATASPACE_1, BOOKSTORE_ANCHOR_1, cpsPath, OMIT_DESCENDANTS)
+        then: 'only the expensive book is returned'
+            assert result.collect { it.getLeaves().get('title') } == ['Expensive Book']
+        cleanup: 'the expensive book is removed again'
+            cpsDataService.deleteDataNode(FUNCTIONAL_TEST_DATASPACE_1, BOOKSTORE_ANCHOR_1, "/bookstore/categories[@code='1']/books[@title='Expensive Book']", OffsetDateTime.now())
+        where: 'the following data is used'
+            scenario                         | cpsPath
+            '"=" condition'                  | '//books[@price=3000000000]'
+            '">" condition'                  | '//books[@price>2147483647]'
+            '"<" and ">" conditions'         | '//books[@price<3000000001 and @price>2147483647]'
+    }
+
     def 'Cps Path query using descendant anywhere with #scenario condition(s) for a list element.'() {
         when: 'a query is executed to get a data node by the given cps path'
             def result = objectUnderTest.queryDataNodes(FUNCTIONAL_TEST_DATASPACE_1, BOOKSTORE_ANCHOR_1, cpsPath, INCLUDE_ALL_DESCENDANTS)
@@ -294,6 +312,7 @@ class QueryServiceIntegrationSpec extends FunctionalSpecBase {
             scenario                           | cpsPath
             'cpsPath that cannot be parsed'    | 'cpsPath that cannot be parsed'
             'String with comparative operator' | '//books[@lang>"German" and @price>10]'
+            'integer value too large'          | '//books[@price=9223372036854775808]'
     }
 
     def 'Cps Path query across anchors with #scenario.'() {

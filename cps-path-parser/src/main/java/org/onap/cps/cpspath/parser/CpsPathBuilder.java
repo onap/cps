@@ -1,6 +1,6 @@
 /*
  *  ============LICENSE_START=======================================================
- *  Copyright (C) 2021-2024 Nordix Foundation
+ *  Copyright (C) 2021-2026 OpenInfra Foundation Europe. All rights reserved.
  *  Modifications Copyright (C) 2023-2026 Deutsche Telekom AG
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
@@ -96,7 +96,7 @@ public class CpsPathBuilder extends CpsPathBaseListener {
             final String operator = ctx.comparativeOperators().getText();
             final Object comparisonValue;
             if (ctx.IntegerLiteral() != null) {
-                comparisonValue = Integer.valueOf(ctx.IntegerLiteral().getText());
+                comparisonValue = parseIntegerLiteral(ctx.IntegerLiteral().getText());
             } else if (ctx.StringLiteral() != null) {
                 comparisonValue = unwrapQuotedString(ctx.StringLiteral().getText());
             } else {
@@ -229,6 +229,18 @@ public class CpsPathBuilder extends CpsPathBaseListener {
             normalizedValue = leafCondition.value().toString();
         }
         return ATTRIBUTE_PREFIX + leafCondition.name() + leafCondition.operator() + normalizedValue;
+    }
+
+    private static Number parseIntegerLiteral(final String integerText) {
+        try {
+            final long longValue = Long.parseLong(integerText);
+            if (longValue >= Integer.MIN_VALUE && longValue <= Integer.MAX_VALUE) {
+                return (int) longValue;
+            }
+            return longValue;
+        } catch (final NumberFormatException numberFormatException) {
+            throw new PathParsingException("Integer value is too large: " + integerText, "");
+        }
     }
 
     private static String unwrapQuotedString(final String wrappedString) {
