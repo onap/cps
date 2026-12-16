@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "014b8656_15d1c13b",
+        "filename": "cps-path-parser/src/main/java/org/onap/cps/cpspath/parser/CpsPathBuilder.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-16T10:30:20Z",
+      "side": 1,
+      "message": "you told me it cannot get here with non-numeric characters (becasue of the language syntax definition I assume)",
+      "parentUuid": "cfd2ee7d_6a475c6e",
+      "range": {
+        "startLine": 242,
+        "startChar": 52,
+        "endLine": 242,
+        "endChar": 70
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0db22af8_3f2b40a2",
         "filename": "cps-path-parser/src/test/groovy/org/onap/cps/cpspath/parser/CpsPathQuerySpec.groovy",
         "patchSetId": 1
@@ -54,6 +78,30 @@
       "writtenOn": "2026-12-15T16:50:26Z",
       "side": 1,
       "message": "feels redudnant, given the next text. It also look a bit misleading until I spotted the type was \u0027long\u0027",
+      "range": {
+        "startLine": 61,
+        "startChar": 13,
+        "endLine": 61,
+        "endChar": 34
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9690fef2_bd11a44a",
+        "filename": "cps-path-parser/src/test/groovy/org/onap/cps/cpspath/parser/CpsPathQuerySpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-16T10:30:20Z",
+      "side": 1,
+      "message": "Ack",
+      "parentUuid": "0db22af8_3f2b40a2",
       "range": {
         "startLine": 61,
         "startChar": 13,
@@ -87,6 +135,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b323050_d3676da0",
+        "filename": "cps-path-parser/src/test/groovy/org/onap/cps/cpspath/parser/CpsPathQuerySpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-16T10:30:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5a030249_94a31dc3",
+      "range": {
+        "startLine": 207,
+        "startChar": 0,
+        "endLine": 207,
+        "endChar": 168
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9b379d88_cf8b7f18",
@@ -100,6 +172,30 @@
       "writtenOn": "2026-12-15T16:50:26Z",
       "side": 1,
       "message": "ths is to cover longs yes?",
+      "range": {
+        "startLine": 259,
+        "startChar": 41,
+        "endLine": 259,
+        "endChar": 44
+      },
+      "revId": "69177d8766436f09288428c0d94bc2d5ca80a94a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b44ce5ad_238db230",
+        "filename": "cps-ri/src/main/java/org/onap/cps/ri/repository/FragmentQueryBuilder.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-16T10:30:20Z",
+      "side": 1,
+      "message": "Ack",
+      "parentUuid": "9b379d88_cf8b7f18",
       "range": {
         "startLine": 259,
         "startChar": 41,
