@@ -57,6 +57,30 @@
       },
       "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f823960a_ef353d4b",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
+        "patchSetId": 24
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-17T05:41:01Z",
+      "side": 1,
+      "message": "I have done it earlier but as per Seán Beirne comment i combined these test cases in one",
+      "parentUuid": "86dcf3d7_b1ca17c3",
+      "range": {
+        "startLine": 45,
+        "startChar": 11,
+        "endLine": 46,
+        "endChar": 136
+      },
+      "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
