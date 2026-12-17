@@ -18,6 +18,24 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "178dd399_0caac617",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 24
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 8575
+      },
+      "writtenOn": "2026-12-17T05:39:18Z",
+      "side": 1,
+      "message": "Updated the title and in this patch i have implemented the facade in only one method and there will be other patch for deleting its private getDeltaReports and implement facade in all other methods of CpsDataServiceImpl. and this second patch is alreday merged in TNAP so once this patch is merged in onap i will cherrypick other patch onap.",
+      "parentUuid": "0e9f0900_b59458e8",
+      "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "86dcf3d7_b1ca17c3",
