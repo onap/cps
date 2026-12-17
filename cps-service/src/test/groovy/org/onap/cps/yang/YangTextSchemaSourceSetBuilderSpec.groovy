@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020-2021 Pantheon.tech
- *  Modifications Copyright (C) 2020-2025 OpenInfra Foundation Europe.
+ *  Modifications Copyright (C) 2020-2026 OpenInfra Foundation Europe.
  *  Modifications Copyright (C) 2021 Bell Canada.
  *  Modifications Copyright (C) 2022 Deutsche Telekom AG
  *  ================================================================================
@@ -60,6 +60,20 @@ class YangTextSchemaSourceSetBuilderSpec extends Specification {
             'invalid.yang'                | 'invalid content'      || ModelValidationException
             'invalid-empty.yang'          | 'no valid content'     || ModelValidationException
             'invalid-missing-import.yang' | 'no dependency module' || ModelValidationException
+    }
+
+    def 'Building YangTextSchemaSourceSet with invalid resource name: #description.'() {
+        when: 'a schema source set is built using the invalid resource name'
+            YangTextSchemaSourceSetBuilder.of([(resourceName): 'some content'])
+        then: 'a model validation exception is thrown'
+            def exception = thrown(ModelValidationException)
+        and: 'the details name the invalid resource'
+            assert exception.details.contains(resourceName)
+        where: 'the following resource names are used'
+            resourceName           | description
+            'my model.yang'        | 'name with a space'
+            'bad$name.yang'        | 'name with a special character'
+            'test@2020-13-45.yang' | 'name with invalid revision date'
     }
 
     def 'Convert yang source to a YangTextSchemaSource.'() {

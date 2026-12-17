@@ -1,7 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2020 Pantheon.tech
- *  Modifications Copyright (C) 2022-2025 OpenInfra Foundation Europe.
+ *  Modifications Copyright (C) 2022-2026 OpenInfra Foundation Europe.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -25,6 +25,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.google.common.collect.ImmutableMap;
 import io.micrometer.core.annotation.Timed;
+import java.time.DateTimeException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -172,10 +173,16 @@ public final class YangTextSchemaSourceSetBuilder {
     }
 
     private static SourceIdentifier createIdentifierFromSourceName(final String sourceName) {
-        final Matcher matcher = RFC6020_RECOMMENDED_FILENAME_PATTERN.matcher(sourceName);
-        if (matcher.matches()) {
-            return new SourceIdentifier(matcher.group(1), Revision.of(matcher.group(2)));
+        try {
+            final Matcher matcher = RFC6020_RECOMMENDED_FILENAME_PATTERN.matcher(sourceName);
+            if (matcher.matches()) {
+                return new SourceIdentifier(matcher.group(1), Revision.of(matcher.group(2)));
+            }
+            return new SourceIdentifier(sourceName);
+        } catch (final IllegalArgumentException | DateTimeException exception) {
+            throw new ModelValidationException("Yang resource processing exception.",
+                String.format("Invalid yang resource name '%s': %s", sourceName, exception.getMessage()),
+                exception);
         }
-        return new SourceIdentifier(sourceName);
     }
 }
