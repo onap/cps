@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "55839976_40cb9963",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/yang/YangTextSchemaSourceSetBuilderSpec.groovy",
+        "patchSetId": 1
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-17T16:05:22Z",
+      "side": 1,
+      "message": "NB: we normally have the description/scenario as first column.\nMaybe tell you AI about this convention ( I dont care to much about the column name ie accept alternatives for \u0027scenario\u0027 but would like to to always be the first)\nYou can update this in your next commit...",
+      "range": {
+        "startLine": 73,
+        "startChar": 12,
+        "endLine": 73,
+        "endChar": 48
+      },
+      "revId": "1da9bd066a6d462e06b793fe8104d8a88aaa5d57",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
