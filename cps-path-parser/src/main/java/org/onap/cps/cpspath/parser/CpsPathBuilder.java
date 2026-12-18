@@ -158,9 +158,11 @@ public class CpsPathBuilder extends CpsPathBaseListener {
 
     @Override
     public void exitAttributeAxis(final CpsPathParser.AttributeAxisContext ctx) {
-        final String attributeName = ctx.leafName().getText();
-        normalizedXpathBuilder.append("/@").append(attributeName);
-        cpsPathQuery.setAttributeAxisAttributeName(attributeName);
+        if (ctx.leafName() != null) {
+            final String attributeName = ctx.leafName().getText();
+            normalizedXpathBuilder.append("/@").append(attributeName);
+            cpsPathQuery.setAttributeAxisAttributeName(attributeName);
+        }
     }
 
     @Override

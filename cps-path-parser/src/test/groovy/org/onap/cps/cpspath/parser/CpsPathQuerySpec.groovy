@@ -226,6 +226,8 @@ class CpsPathQuerySpec extends Specification {
             'structure'         | 'wildcard misuse'                        | '/parent/*/'                                                || "mismatched input '*'"
             'structure'         | 'empty path'                             | ''                                                          || "expecting '/'"
             'structure'         | 'single slash only'                      | '/'                                                         || "no viable alternative at input '/'"
+            'structure'         | 'trailing slash after list element'      | '/parent/books[contains(@title,"Mat")]/'                    || 'Failed to parse'
+            'structure'         | 'trailing slash after container'         | '/parent/child/'                                            || 'Failed to parse'
     }
 
     def 'Parse cps path using ancestor by schema node identifier with a #scenario.'() {
