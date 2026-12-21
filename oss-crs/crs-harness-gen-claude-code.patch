@@ -1,0 +1,97 @@
+diff --git a/agents/sections/workflow_harness.md b/agents/sections/workflow_harness.md
+index 44cdd76..3574a22 100644
+--- a/agents/sections/workflow_harness.md
++++ b/agents/sections/workflow_harness.md
+@@ -7,3 +7,62 @@
+ 5. **Build** — Run `libCRS build-project --response-dir {work_dir}/build-resp --fuzz-proj-dir {work_dir}/fuzz-proj` (libCRS diffs it against the base for you). Iterate on errors. Add `--target-source-dir {work_dir}/target-src` if the target source itself needs changes.
+ 6. **Validate the harness** — A zero retcode is not enough. Download the build output (`libCRS download-build-output build {work_dir}/build-out --rebuild-id "$(cat {work_dir}/build-resp/rebuild_id)"`), confirm each new binary exists, then **run each new harness for ~20s** to prove it actually fuzzes: `{work_dir}/build-out/fuzz_foo -max_total_time=20 -rss_limit_mb=2560 {work_dir}/corpus-fuzz_foo`. Watch for non-zero `exec/s` and growing `cov:`. If it does ~0 runs, errors at startup, or crashes immediately, fix the harness and rebuild. See "Validate the New Harness".
+ 7. **Submit** — Once the build succeeds and every new harness has both been confirmed in the artifacts and completed a clean short run, copy the modified fuzz-proj to `{harness_dir}/fuzz-proj/`, and (only if you changed the target source) the modified source tree to `{harness_dir}/target-source/`.
++
++## JVM (Java) projects
++
++Follow this section when the project language is **jvm**. It replaces the C/C++ advice above
++(`.c`/`.cc` files, headers, demuxers, codecs) where they do not match.
++
++### Project-specific guidance first
++
++If the fuzz project contains a `FUZZING.md` file, read it before you choose targets.
++It describes the external interfaces of the project, the expected exceptions,
++the targets that are already covered, and the targets the maintainers want.
++Follow it where it is more specific than this section.
++
++### Choosing targets in a Java service
++
++- Start from the external interfaces, not from the package list.
++  For a web service, find the REST controllers (`@RestController`, `@RequestMapping`, OpenAPI interfaces).
++  Follow request parameters, request bodies and uploaded files to the code that parses,
++  converts or validates them. Those methods are the best targets.
++- Also consider message consumers (for example `@KafkaListener`) and file or model upload handling.
++- Prefer code with real logic: parsers, converters, query builders, path or expression languages,
++  schema or model validation, decoders of uploaded content.
++- Avoid trivial targets: simple character checks, getters, thin wrappers around a library
++  that is already fuzzed by OSS-Fuzz (for example plain Jackson parsing), unless the project
++  code around it does its own error handling.
++- Jazzer also detects security issues, not only crashes: SQL injection, path traversal,
++  XML external entities, unsafe deserialization, server-side request forgery and regular
++  expression denial of service. Code that builds SQL, file paths, URLs or regular expressions
++  from input is a good target.
++
++### Writing a Jazzer harness
++
++- One class per harness, named `<Name>Fuzzer`, in the default package, with
++  `public static void fuzzerTestOneInput(FuzzedDataProvider data)` or `(byte[] data)`.
++  Follow the naming and build pattern of the existing harnesses and `build.sh`.
++- Do not start a Spring application context. It is too slow for fuzzing.
++  Create the classes under test directly with `new`. If a class needs collaborators,
++  use small hand-written stubs, or choose a lower-level method that does not need them.
++- Do expensive setup once, in `public static void fuzzerInitialize()`
++  (for example building a schema or a parser configuration).
++- Catch ONLY the exceptions that the project documents as the normal rejection of bad input
++  (see `FUZZING.md`). Never catch `Exception`, `RuntimeException` or `Throwable`.
++  A `NullPointerException`, `ClassCastException`, `IndexOutOfBoundsException`,
++  `IllegalStateException`, `StackOverflowError` or `OutOfMemoryError` is a finding:
++  in a REST service it means a 500 instead of a 400.
++- Switch off logging in `fuzzerInitialize()` when the code under test logs on bad input.
++  For Logback: set the level of the root logger to OFF. Otherwise the output floods
++  and the fuzzer becomes slow.
++- Add a small seed corpus of valid inputs for each new harness, in the same way as the
++  existing harnesses (`<Name>Fuzzer_seed_corpus.zip` in `$OUT`).
++- If the target is in a module that `build.sh` does not build yet, change `build.sh`
++  to build that module and to add its runtime classpath to the harness classpath.
++
++### Smoke run for JVM harnesses
++
++The smoke run in this container can fail with a GLIBC version error when the project is built
++on a newer base image than this container. That is an environment limitation, not a harness
++defect. In that case, check the build output carefully (class file and wrapper script present)
++and say in your final summary that the harness was not run.
+diff --git a/oss-crs/base.Dockerfile b/oss-crs/base.Dockerfile
+index 0de6504..9da7044 100644
+--- a/oss-crs/base.Dockerfile
++++ b/oss-crs/base.Dockerfile
+@@ -34,10 +34,11 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+     && apt-get install -y nodejs \
+     && rm -rf /var/lib/apt/lists/*
+ 
+-ARG CLAUDE_CODE_CLI_VERSION=2.1.42
++ARG CLAUDE_CODE_CLI_VERSION=2.1.337
+ 
+ # Claude Code CLI (pinned to avoid breaking .claude.json schema changes)
+ RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_CLI_VERSION}
++ENV DISABLE_AUTOUPDATER=1
+ 
+ # Git config
+ RUN git config --global user.email "crs@oss-crs.dev" \
+diff --git a/oss-crs/docker-bake.hcl b/oss-crs/docker-bake.hcl
+index 5be2edd..15b8e0a 100644
+--- a/oss-crs/docker-bake.hcl
++++ b/oss-crs/docker-bake.hcl
+@@ -18,7 +18,7 @@ variable "VERSION" {
+ }
+ 
+ variable "CLAUDE_CODE_CLI_VERSION" {
+-  default = "2.1.92"
++  default = "2.1.337"
+ }
+ 
+ function "tags" {
