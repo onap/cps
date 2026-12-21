@@ -81,6 +81,30 @@
       },
       "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "505fef03_33377e9e",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
+        "patchSetId": 24
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-21T10:05:44Z",
+      "side": 1,
+      "message": "yes , one test case is fine but would prefer statements to be seperate i.e.\nthen: \u0027.....\ngroupedInvocations * mockGroupedDeltaReportGenerator.createCondensedDeltaReports(sourceDataNodes, targetDataNodes) \u003e\u003e expectedDeltaReports\nand: \u0027...\n ungroupedInvocations * mockDeltaReportGenerator.createDeltaReports(sourceDataNodes, targetDataNodes) \u003e\u003e expectedDeltaReports",
+      "parentUuid": "f823960a_ef353d4b",
+      "range": {
+        "startLine": 45,
+        "startChar": 11,
+        "endLine": 46,
+        "endChar": 136
+      },
+      "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     }
   ]
 }
