@@ -1,0 +1,228 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b82fe075_51967b07",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "follow commit message conventions\n\u003ctype\u003e \u003ctitle\u003e\n\nbody should be in bullet points",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 63
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0916636c_f5684f55",
+        "filename": "cps-rest/docs/openapi/cpsAdmin.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "Can you add a line break here after \"returned in\"",
+      "range": {
+        "startLine": 117,
+        "startChar": 4,
+        "endLine": 117,
+        "endChar": 15
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67d51c2a_68664d73",
+        "filename": "cps-ri/src/test/groovy/org/onap/cps/ri/CpsAdminPersistenceServiceImplSpec.groovy",
+        "patchSetId": 5
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "This test only checks the page number conversion against a mocked repository, so the empty result assertion proves nothing. Also the ordering is already covered by the integration test so I\u0027d move the page check into the existing pagination test or drop the empty result assertion.",
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7516d967_6ad8795a",
+        "filename": "cps-service/src/main/java/org/onap/cps/api/CpsAnchorService.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "NB: revert unnecessary change",
+      "range": {
+        "startLine": 62,
+        "startChar": 29,
+        "endLine": 62,
+        "endChar": 43
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7e37494_72132f2f",
+        "filename": "cps-service/src/main/java/org/onap/cps/api/CpsAnchorService.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "NB: revert unnecessary change",
+      "range": {
+        "startLine": 63,
+        "startChar": 29,
+        "endLine": 63,
+        "endChar": 39
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "880e4ab0_f972feb4",
+        "filename": "cps-service/src/main/java/org/onap/cps/api/CpsAnchorService.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "NB: revert unnecessary change",
+      "range": {
+        "startLine": 64,
+        "startChar": 66,
+        "endLine": 64,
+        "endChar": 81
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba498bad_8db23f8b",
+        "filename": "cps-service/src/main/java/org/onap/cps/api/CpsAnchorService.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "NB: revert unnecessary change",
+      "range": {
+        "startLine": 65,
+        "startChar": 69,
+        "endLine": 65,
+        "endChar": 78
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "04feaf74_d69ff4b1",
+        "filename": "cps-service/src/main/java/org/onap/cps/spi/CpsAdminPersistenceService.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "When pagination is enabled then, anchor names are returned in......anchor name.\n\nNB: there is space missing after asterisk *",
+      "range": {
+        "startLine": 95,
+        "startChar": 6,
+        "endLine": 95,
+        "endChar": 61
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8284657_0f5f4d68",
+        "filename": "integration-test/src/test/groovy/org/onap/cps/integration/functional/cps/AnchorServiceIntegrationSpec.groovy",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "This deviates from test convention, use an existing dataspace or make a new one like BOOKSTORE_DATASPACE_xx",
+      "range": {
+        "startLine": 153,
+        "startChar": 40,
+        "endLine": 153,
+        "endChar": 95
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7ad804c_b6909aaa",
+        "filename": "integration-test/src/test/groovy/org/onap/cps/integration/functional/cps/AnchorServiceIntegrationSpec.groovy",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-21T13:13:28Z",
+      "side": 1,
+      "message": "These all belong to one schemaset. I\u0027d like to see it use different schema sets.",
+      "range": {
+        "startLine": 157,
+        "startChar": 12,
+        "endLine": 161,
+        "endChar": 93
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
