@@ -2,6 +2,7 @@
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2022 Nordix Foundation
  *  Modifications Copyright (C) 2025-2026 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -127,6 +128,26 @@ class JsonObjectMapperSpec extends Specification {
             def result = jsonObjectMapper.convertToJsonNode(content)
         then: 'the result is a valid JsonNode'
             result.fieldNames().next() == 'nest'
+    }
+
+    def 'Map a json String nested too deep to JsonNode (exception without location).'() {
+        given: 'json nested deeper than the allowed 1000 levels'
+            def content = '[' * 1001
+        when: 'the content is mapped to a json node'
+            jsonObjectMapper.convertToJsonNode(content)
+        then: 'a data validation exception is thrown without line and column'
+            def thrown = thrown(DataValidationException)
+            thrown.message == 'JSON parsing error'
+    }
+
+    def 'Map a json String nested too deep to json array (exception without location).'() {
+        given: 'json nested deeper than the allowed 1000 levels'
+            def content = '[' * 1001
+        when: 'the content is mapped to a json array'
+            jsonObjectMapper.convertToJsonArray(content, Map)
+        then: 'a data validation exception is thrown without line and column'
+            def thrown = thrown(DataValidationException)
+            thrown.message == 'JSON parsing error'
     }
 
     def 'Map a unstructured json String to JsonNode.'() {

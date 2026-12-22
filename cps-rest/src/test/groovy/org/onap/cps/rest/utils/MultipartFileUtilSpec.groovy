@@ -20,8 +20,13 @@
 
 package org.onap.cps.rest.utils
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.onap.cps.api.exceptions.CpsException
+import org.onap.cps.api.exceptions.DataValidationException
 import org.onap.cps.api.exceptions.ModelValidationException
+import org.onap.cps.utils.ContentType
+import org.onap.cps.utils.JsonObjectMapper
+import org.onap.cps.utils.XmlObjectMapper
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.web.multipart.MultipartFile
 import spock.lang.Specification
@@ -71,6 +76,17 @@ class MultipartFileUtilSpec extends Specification {
             MultipartFileUtil.extractYangResourcesMap(multipartFile)
         then: 'validation exception is thrown indicating the file type is not supported'
             thrown(ModelValidationException)
+    }
+
+    def 'Extract file content with #scenario (exception without location).'() {
+        when: 'attempt to extract the content of the uploaded file'
+            MultipartFileUtil.extractFileContent(multipartFile, contentType, new JsonObjectMapper(new ObjectMapper()), new XmlObjectMapper())
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
+        where: 'following invalid files are used'
+            scenario                  | multipartFile                                                                                                                                         | contentType
+            'JSON nested too deep'    | new MockMultipartFile('file', 'data.json', 'application/json', ('[' * 1001).getBytes())                                                              | ContentType.JSON
+            'XML malformed attribute' | new MockMultipartFile('file', 'data.xml', 'application/xml', '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'.getBytes()) | ContentType.XML
     }
 
     def 'IOException thrown during yang resources extraction from #fileType file.'() {
