@@ -1,0 +1,303 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d2ba6d4f_ec1018bc",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/utils/MultipartFileUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "prefer static imports to make tables less wide",
+      "range": {
+        "startLine": 88,
+        "startChar": 200,
+        "endLine": 88,
+        "endChar": 216
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25c08d72_c235036a",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/utils/MultipartFileUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "dont create stuff inside a table using wide method signatures, it looks messy. Have them pre-defined as class variables (static/@shared)",
+      "range": {
+        "startLine": 88,
+        "startChar": 41,
+        "endLine": 88,
+        "endChar": 124
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d1b4fce_f62c8291",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "NB: \u0027Util\u0027 is a bit to genertci (adn a short for utility too). \nMaybe \u0027Builder\u0027 is better here (even if it does not follow Java Builder pattern)\nPrefered: no extension, see comment on method name)",
+      "range": {
+        "startLine": 29,
+        "startChar": 12,
+        "endLine": 29,
+        "endChar": 36
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59b43a03_5dae91b2",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "see, it is a \u0027builder\u0027 :-)",
+      "range": {
+        "startLine": 32,
+        "startChar": 7,
+        "endLine": 32,
+        "endChar": 14
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f4b7f0e_fa95b722",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "I asked Claude about this if it is called Builder you should not repeat the same verb.\nInstead it suggest for e.g forJsonProcessingException(...)\nMy ai excelly suggest NOT to use \"Builder\" at all because of the expected pattern.\nand come to think of it I think this looks fine when called statically: \n\nParsingErrorMessage.forJsonProcessingException(....)",
+      "range": {
+        "startLine": 39,
+        "startChar": 18,
+        "endLine": 39,
+        "endChar": 23
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "335d68fa_75af28bf",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "use full name",
+      "range": {
+        "startLine": 39,
+        "startChar": 86,
+        "endLine": 39,
+        "endChar": 95
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c528ee8_b2f27fe8",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "NB: jsonLocation (these you AI not to shorten names)",
+      "range": {
+        "startLine": 40,
+        "startChar": 27,
+        "endLine": 40,
+        "endChar": 36
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fc90c26_d0e103b0",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/JsonObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "suggestion: contentWithParsingIssue",
+      "range": {
+        "startLine": 135,
+        "startChar": 16,
+        "endLine": 135,
+        "endChar": 24
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f1d0711_b4c44bf2",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/ParsingErrorMessageUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "jsonProcessingException",
+      "range": {
+        "startLine": 31,
+        "startChar": 16,
+        "endLine": 31,
+        "endChar": 26
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38c1e672_4dce6e1b",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/ParsingErrorMessageUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "NB: I think it reads better breaking into when and then\nwhen: \u0027create an error message is created for the exception\u0027\nthen\u0027 \u0027the message...\u0027",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 113
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c1df1be_12934013",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/XmlObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "No need to assert the message? (I am not sure, your decsision)",
+      "range": {
+        "startLine": 91,
+        "startChar": 12,
+        "endLine": 91,
+        "endChar": 43
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0bf0b17b_968d75cb",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/XmlObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "No need to assert the message? (I am not sure, your decsision)",
+      "range": {
+        "startLine": 100,
+        "startChar": 19,
+        "endLine": 100,
+        "endChar": 42
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c6dcc55c_33f27f9d",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportExecutorSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:36:51Z",
+      "side": 1,
+      "message": "use static imports (as already done before in this test class)",
+      "range": {
+        "startLine": 189,
+        "startChar": 126,
+        "endLine": 189,
+        "endChar": 142
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    }
+  ]
+}
