@@ -43,6 +43,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0646bfc7_4a2b7d2f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-22T03:09:04Z",
+      "side": 1,
+      "message": "General comment: dont add unnecessary lines between each clause in the tests, that is given, when, then..",
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0916636c_f5684f55",
         "filename": "cps-rest/docs/openapi/cpsAdmin.yml",
         "patchSetId": 5
@@ -54,6 +71,30 @@
       "writtenOn": "2026-12-21T13:13:28Z",
       "side": 1,
       "message": "Can you add a line break here after \"returned in\"",
+      "range": {
+        "startLine": 117,
+        "startChar": 4,
+        "endLine": 117,
+        "endChar": 15
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a7da53e_0cd457f1",
+        "filename": "cps-rest/docs/openapi/cpsAdmin.yml",
+        "patchSetId": 5
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-22T03:09:04Z",
+      "side": 1,
+      "message": "NB: add it after \"supplied,\"",
+      "parentUuid": "0916636c_f5684f55",
       "range": {
         "startLine": 117,
         "startChar": 4,
@@ -232,6 +273,30 @@
       "writtenOn": "2026-12-21T13:13:28Z",
       "side": 1,
       "message": "These all belong to one schemaset. I\u0027d like to see it use different schema sets.",
+      "range": {
+        "startLine": 157,
+        "startChar": 12,
+        "endLine": 161,
+        "endChar": 93
+      },
+      "revId": "8b823fbc4c162afd08b31ae75e5142ea60949d0b",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc93c6e1_4d62d2d7",
+        "filename": "integration-test/src/test/groovy/org/onap/cps/integration/functional/cps/AnchorServiceIntegrationSpec.groovy",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 7846
+      },
+      "writtenOn": "2026-12-22T03:09:04Z",
+      "side": 1,
+      "message": "Try to use a loop.",
+      "parentUuid": "c7ad804c_b6909aaa",
       "range": {
         "startLine": 157,
         "startChar": 12,
