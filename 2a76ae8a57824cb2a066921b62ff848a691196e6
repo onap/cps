@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8b6818a0_a476444c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 24
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T11:13:37Z",
+      "side": 1,
+      "message": "what do you mean with already merged in TNAP ?!\nIf you have another patch ready that addresses some of these issues, can you start sharing that one with us too please? Then we can decide how to proceed.\nLee Anjella will have a meeting with you tomorrow, maybe I will join too...",
+      "parentUuid": "178dd399_0caac617",
+      "revId": "2a76ae8a57824cb2a066921b62ff848a691196e6",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "86dcf3d7_b1ca17c3",
         "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportGeneratorFacadeSpec.groovy",
         "patchSetId": 24
