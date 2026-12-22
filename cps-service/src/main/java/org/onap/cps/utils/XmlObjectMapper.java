@@ -1,6 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2025-2026 Deutsche Telekom AG.
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -63,8 +64,8 @@ public class XmlObjectMapper {
         try {
             xmlMapper.readTree(xmlData);
         } catch (final JsonProcessingException e) {
-            throw new DataValidationException(String.format("XML parsing error at line: %d, column: %d",
-                    e.getLocation().getLineNr(), e.getLocation().getColumnNr()), e.getOriginalMessage());
+            throw new DataValidationException(ParsingErrorMessages.forJsonProcessingException("XML", e),
+                    e.getOriginalMessage());
         }
     }
 
@@ -85,12 +86,8 @@ public class XmlObjectMapper {
                             .constructCollectionType(List.class, collectionEntryType);
             return xmlMapper.readValue(xmlContent, collectionType);
         } catch (final JsonProcessingException e) {
-            throw new DataValidationException(
-                    String.format("XML parsing error at line: %d, column: %d",
-                            e.getLocation().getLineNr(),
-                            e.getLocation().getColumnNr()),
-                    e.getOriginalMessage()
-            );
+            throw new DataValidationException(ParsingErrorMessages.forJsonProcessingException("XML", e),
+                    e.getOriginalMessage());
         }
     }
 }

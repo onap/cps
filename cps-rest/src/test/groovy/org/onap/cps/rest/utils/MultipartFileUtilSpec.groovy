@@ -20,16 +20,29 @@
 
 package org.onap.cps.rest.utils
 
+import static org.onap.cps.utils.ContentType.JSON
+import static org.onap.cps.utils.ContentType.XML
+
+import com.fasterxml.jackson.databind.ObjectMapper
 import org.onap.cps.api.exceptions.CpsException
+import org.onap.cps.api.exceptions.DataValidationException
 import org.onap.cps.api.exceptions.ModelValidationException
+import org.onap.cps.utils.JsonObjectMapper
+import org.onap.cps.utils.XmlObjectMapper
 import org.springframework.mock.web.MockMultipartFile
 import org.springframework.web.multipart.MultipartFile
+import spock.lang.Shared
 import spock.lang.Specification
 
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class MultipartFileUtilSpec extends Specification {
+
+    @Shared
+    static def JSON_NESTED_TOO_DEEP_FILE = new MockMultipartFile('file', 'data.json', 'application/json', ('[' * 1001).getBytes())
+    @Shared
+    static def XML_MALFORMED_ATTRIBUTE_FILE = new MockMultipartFile('file', 'data.xml', 'application/xml', '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'.getBytes())
 
     def 'Extract yang resource from yang file.'() {
         given: 'uploaded yang file'
@@ -71,6 +84,17 @@ class MultipartFileUtilSpec extends Specification {
             MultipartFileUtil.extractYangResourcesMap(multipartFile)
         then: 'validation exception is thrown indicating the file type is not supported'
             thrown(ModelValidationException)
+    }
+
+    def 'Extract file content with #scenario (exception without location).'() {
+        when: 'attempt to extract the content of the uploaded file'
+            MultipartFileUtil.extractFileContent(multipartFile, contentType, new JsonObjectMapper(new ObjectMapper()), new XmlObjectMapper())
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
+        where: 'following invalid files are used'
+            scenario                  | multipartFile                   | contentType
+            'JSON nested too deep'    | JSON_NESTED_TOO_DEEP_FILE       | JSON
+            'XML malformed attribute' | XML_MALFORMED_ATTRIBUTE_FILE    | XML
     }
 
     def 'IOException thrown during yang resources extraction from #fileType file.'() {
