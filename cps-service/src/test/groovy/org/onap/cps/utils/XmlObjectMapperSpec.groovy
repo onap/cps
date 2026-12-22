@@ -1,6 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2025-2026 Deutsche Telekom AG.
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -71,6 +72,32 @@ class XmlObjectMapperSpec extends Specification {
         then: 'a DataValidationException is thrown'
             def thrownException = thrown(DataValidationException)
             thrownException.message.contains('XML parsing error at line')
+    }
+
+    def 'Attempt to convert XML with a malformed attribute (exception without location).'() {
+        given: 'XML with a malformed attribute'
+            def invalidXmlContent = '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'
+        when: 'the XML content is validated'
+            objectUnderTest.validateXml(invalidXmlContent)
+        then: 'a DataValidationException is thrown without line and column'
+            def thrownException = thrown(DataValidationException)
+            thrownException.message == 'XML parsing error'
+    }
+
+    def 'Attempt to validate XML with only a newline and a tilde (exception without location).'() {
+        when: 'the smallest XML input found by the fuzzer is validated'
+            objectUnderTest.validateXml('\n~')
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
+    }
+
+    def 'Attempt to convert XML with a malformed attribute to class object (exception without location).'() {
+        given: 'XML with a malformed attribute'
+            def invalidXmlContent = '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'
+        when: 'an attempt to convert XML content to the target class type'
+            objectUnderTest.convertToXmlArray(invalidXmlContent, Map)
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
     }
 
     def 'Attempt to convert invalid XML to class object of specific class type T'() {
