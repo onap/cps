@@ -47,6 +47,54 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4fd39244_798e694e",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/utils/MultipartFileUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "25c08d72_c235036a",
+      "range": {
+        "startLine": 88,
+        "startChar": 41,
+        "endLine": 88,
+        "endChar": 124
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0fa4801e_6e06842b",
+        "filename": "cps-rest/src/test/groovy/org/onap/cps/rest/utils/MultipartFileUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d2ba6d4f_ec1018bc",
+      "range": {
+        "startLine": 88,
+        "startChar": 200,
+        "endLine": 88,
+        "endChar": 216
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0d1b4fce_f62c8291",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-12-22T13:36:51Z",
       "side": 1,
       "message": "NB: \u0027Util\u0027 is a bit to genertci (adn a short for utility too). \nMaybe \u0027Builder\u0027 is better here (even if it does not follow Java Builder pattern)\nPrefered: no extension, see comment on method name)",
+      "range": {
+        "startLine": 29,
+        "startChar": 12,
+        "endLine": 29,
+        "endChar": 36
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a538ac3a_e934b09f",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0d1b4fce_f62c8291",
       "range": {
         "startLine": 29,
         "startChar": 12,
@@ -163,6 +235,54 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "739b9427_85172322",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "96c9ff43_9a782782",
+      "range": {
+        "startLine": 39,
+        "startChar": 18,
+        "endLine": 39,
+        "endChar": 23
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1bcc4f70_b58dd1bf",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "335d68fa_75af28bf",
+      "range": {
+        "startLine": 39,
+        "startChar": 86,
+        "endLine": 39,
+        "endChar": 95
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2c528ee8_b2f27fe8",
@@ -176,6 +296,30 @@
       "writtenOn": "2026-12-22T13:36:51Z",
       "side": 1,
       "message": "NB: jsonLocation (these you AI not to shorten names)",
+      "range": {
+        "startLine": 40,
+        "startChar": 27,
+        "endLine": 40,
+        "endChar": 36
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7eda5f8_fbce05b1",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2c528ee8_b2f27fe8",
       "range": {
         "startLine": 40,
         "startChar": 27,
@@ -209,6 +353,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9f7f899e_01f0a466",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/JsonObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0fc90c26_d0e103b0",
+      "range": {
+        "startLine": 135,
+        "startChar": 16,
+        "endLine": 135,
+        "endChar": 24
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9f1d0711_b4c44bf2",
@@ -222,6 +390,30 @@
       "writtenOn": "2026-12-22T13:36:51Z",
       "side": 1,
       "message": "jsonProcessingException",
+      "range": {
+        "startLine": 31,
+        "startChar": 16,
+        "endLine": 31,
+        "endChar": 26
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08a4e56a_6ee87624",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/ParsingErrorMessageUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9f1d0711_b4c44bf2",
       "range": {
         "startLine": 31,
         "startChar": 16,
@@ -255,6 +447,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d612ded8_0e60918c",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/ParsingErrorMessageUtilSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "38c1e672_4dce6e1b",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 113
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9c1df1be_12934013",
@@ -268,6 +484,30 @@
       "writtenOn": "2026-12-22T13:36:51Z",
       "side": 1,
       "message": "No need to assert the message? (I am not sure, your decsision)",
+      "range": {
+        "startLine": 91,
+        "startChar": 12,
+        "endLine": 91,
+        "endChar": 43
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaca51d8_708c28da",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/XmlObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9c1df1be_12934013",
       "range": {
         "startLine": 91,
         "startChar": 12,
@@ -301,6 +541,30 @@
       "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "095ec0cd_3fe34b22",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/XmlObjectMapperSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0bf0b17b_968d75cb",
+      "range": {
+        "startLine": 100,
+        "startChar": 19,
+        "endLine": 100,
+        "endChar": 42
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c6dcc55c_33f27f9d",
@@ -314,6 +578,30 @@
       "writtenOn": "2026-12-22T13:36:51Z",
       "side": 1,
       "message": "use static imports (as already done before in this test class)",
+      "range": {
+        "startLine": 189,
+        "startChar": 126,
+        "endLine": 189,
+        "endChar": 142
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f49f5e4_00457f19",
+        "filename": "cps-service/src/test/groovy/org/onap/cps/utils/deltareport/DeltaReportExecutorSpec.groovy",
+        "patchSetId": 3
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 7931
+      },
+      "writtenOn": "2026-12-22T14:26:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c6dcc55c_33f27f9d",
       "range": {
         "startLine": 189,
         "startChar": 126,
