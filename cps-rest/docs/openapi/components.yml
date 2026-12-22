@@ -653,15 +653,8 @@ components:
             status: 409
             message: Conflicting request
             details: The request cannot be processed as the resource is in use.
-    Ok:
-      description: OK
-      content:
-        application/json:
-          schema:
-            type: object
-          examples:
-            dataSample:
-              value: ""
+    OkNoContent:
+      description: OK without response body, Return 200 on success or when dry-run validates the data without persisting it.
     Created:
       description: Created
       content:
@@ -670,7 +663,7 @@ components:
             type: string
             example: my-resource
     CreatedV2:
-      description: Created without response body
+      description: Created without response body, Returns 201 on creation
     InternalServerError:
       description: Internal Server Error
       content:

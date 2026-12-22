@@ -61,11 +61,11 @@ public class DataRestController implements CpsDataApi {
     private final JsonObjectMapper jsonObjectMapper;
 
     @Override
-    public ResponseEntity<String> createNode(final String apiVersion,
-                                             final String dataspaceName, final String anchorName,
-                                             final String nodeData, final String parentNodeXpath,
-                                             final Boolean dryRunEnabled, final String observedTimestamp,
-                                             final String contentTypeInHeader) {
+    public ResponseEntity<Void> createNode(final String apiVersion,
+                                           final String dataspaceName, final String anchorName,
+                                           final String nodeData, final String parentNodeXpath,
+                                           final Boolean dryRunEnabled, final String observedTimestamp,
+                                           final String contentTypeInHeader) {
         final ContentType contentType = ContentType.fromString(contentTypeInHeader);
         if (Boolean.TRUE.equals(dryRunEnabled)) {
             cpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, nodeData, contentType);
@@ -91,10 +91,10 @@ public class DataRestController implements CpsDataApi {
     }
 
     @Override
-    public ResponseEntity<String> addListElements(final String apiVersion, final String dataspaceName,
-                                                  final String anchorName, final String parentNodeXpath,
-                                                  final String nodeData, final Boolean dryRunEnabled,
-                                                  final String observedTimestamp, final String contentTypeInHeader) {
+    public ResponseEntity<Void> addListElements(final String apiVersion, final String dataspaceName,
+                                                final String anchorName, final String parentNodeXpath,
+                                                final String nodeData, final Boolean dryRunEnabled,
+                                                final String observedTimestamp, final String contentTypeInHeader) {
         final ContentType contentType = ContentType.fromString(contentTypeInHeader);
         if (Boolean.TRUE.equals(dryRunEnabled)) {
             cpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, nodeData, contentType);
@@ -148,10 +148,10 @@ public class DataRestController implements CpsDataApi {
     }
 
     @Override
-    public ResponseEntity<Object> updateNodeLeaves(final String apiVersion, final String dataspaceName,
-                                                   final String anchorName, final String nodeData,
-                                                   final String parentNodeXpath, final Boolean dryRunEnabled,
-                                                   final String observedTimestamp, final String contentTypeInHeader) {
+    public ResponseEntity<Void> updateNodeLeaves(final String apiVersion, final String dataspaceName,
+                                                 final String anchorName, final String nodeData,
+                                                 final String parentNodeXpath, final Boolean dryRunEnabled,
+                                                 final String observedTimestamp, final String contentTypeInHeader) {
         final ContentType contentType = ContentType.fromString(contentTypeInHeader);
         if (Boolean.TRUE.equals(dryRunEnabled)) {
             cpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, nodeData, contentType);
@@ -164,10 +164,10 @@ public class DataRestController implements CpsDataApi {
     }
 
     @Override
-    public ResponseEntity<Object> replaceNode(final String apiVersion, final String dataspaceName,
-                                              final String anchorName, final String nodeData,
-                                              final String parentNodeXpath, final Boolean dryRunEnabled,
-                                              final String observedTimestamp, final String contentTypeInHeader) {
+    public ResponseEntity<Void> replaceNode(final String apiVersion, final String dataspaceName,
+                                            final String anchorName, final String nodeData,
+                                            final String parentNodeXpath, final Boolean dryRunEnabled,
+                                            final String observedTimestamp, final String contentTypeInHeader) {
         final ContentType contentType = ContentType.fromString(contentTypeInHeader);
         if (Boolean.TRUE.equals(dryRunEnabled)) {
             cpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, nodeData, contentType);
@@ -188,14 +188,14 @@ public class DataRestController implements CpsDataApi {
     }
 
     @Override
-    public ResponseEntity<Object> replaceListContent(final String apiVersion, final String dataspaceName,
-                                                     final String anchorName, final String parentNodeXpath,
-                                                     final String nodeData, final Boolean dryRunEnabled,
-                                                     final String observedTimestamp, final String contentTypeInHeader) {
+    public ResponseEntity<Void> replaceListContent(final String apiVersion, final String dataspaceName,
+                                                   final String anchorName, final String parentNodeXpath,
+                                                   final String nodeData, final Boolean dryRunEnabled,
+                                                   final String observedTimestamp, final String contentTypeInHeader) {
         final ContentType contentType = ContentType.fromString(contentTypeInHeader);
         if (Boolean.TRUE.equals(dryRunEnabled)) {
             cpsDataService.validateData(dataspaceName, anchorName, parentNodeXpath, nodeData,
-                    ContentType.JSON);
+                contentType);
             return ResponseEntity.ok().build();
         } else {
             cpsDataService.replaceListContent(dataspaceName, anchorName, parentNodeXpath,
