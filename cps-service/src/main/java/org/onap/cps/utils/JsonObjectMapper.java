@@ -2,6 +2,7 @@
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2022 Nordix Foundation
  *  Modifications Copyright (C) 2025-2026 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -119,8 +120,8 @@ public class JsonObjectMapper {
             return objectMapper.readTree(jsonContent);
         } catch (final JsonProcessingException e) {
             log.error("Parsing error occurred while converting JSON content to Json Node.");
-            throw new DataValidationException(String.format("JSON parsing error at line: %d, column: %d",
-                e.getLocation().getLineNr(), e.getLocation().getColumnNr()), e.getOriginalMessage());
+            throw new DataValidationException(ParsingErrorMessageUtil.buildMessage("JSON", e),
+                e.getOriginalMessage());
         }
     }
 
@@ -139,8 +140,8 @@ public class JsonObjectMapper {
             return objectMapper.readValue(jsonContent, collectionType);
         } catch (final JsonProcessingException e) {
             log.error("Parsing error occurred while converting JSON content to json array.");
-            throw new DataValidationException(String.format("JSON parsing error at line: %d, column: %d",
-                e.getLocation().getLineNr(), e.getLocation().getColumnNr()), e.getOriginalMessage());
+            throw new DataValidationException(ParsingErrorMessageUtil.buildMessage("JSON", e),
+                e.getOriginalMessage());
         }
     }
 }

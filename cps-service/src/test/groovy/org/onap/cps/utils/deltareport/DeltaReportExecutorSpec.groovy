@@ -1,6 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2025 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -176,6 +177,17 @@ class DeltaReportExecutorSpec extends Specification {
             dataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, xpathForDeleteOperation, sourceDataForDeleteOperation, ContentType.JSON) >> {throw new DataValidationException('Data Validation Failed')}
         and: 'a DataValidationException is thrown'
             thrown(DataValidationException)
+    }
+
+    def 'Apply delta report with #scenario (exception without location).'() {
+        when: 'attempt to apply delta using the invalid delta report'
+            objectUnderTest.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
+        where: 'following invalid delta reports are used'
+            scenario                 | deltaReport                                                                          | contentType
+            'JSON nested too deep'   | '[' * 1001                                                                           | ContentType.JSON
+            'XML malformed attribute'| '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'| ContentType.XML
     }
 
     def 'Apply delta report with an invalid xpath'() {
