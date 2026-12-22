@@ -141,6 +141,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "96c9ff43_9a782782",
+        "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 6639
+      },
+      "writtenOn": "2026-12-22T13:41:07Z",
+      "side": 1,
+      "message": "I asked it about my sugegstion and it said:\n\nI\u0027d make it plural. ParsingErrorMessage.forJsonProcessingException(...) looks like a static factory that returns a ParsingErrorMessage object, as Optional.of(..) returns an Optional. With the plural, the class reads as a collection of messages, so returning a String is no surprise:\n\nString message \u003d ParsingErrorMessages.forJsonProcessingException(e);\n\nThe for... prefix works well here, because the method takes the exception and gives you the message for it. You don\u0027t need AsString or similar in the name, since the return type already shows that.",
+      "parentUuid": "0f4b7f0e_fa95b722",
+      "range": {
+        "startLine": 39,
+        "startChar": 18,
+        "endLine": 39,
+        "endChar": 23
+      },
+      "revId": "2b5359762a4cffb419536e6edd8255c382471e4a",
+      "serverId": "14b4e41f-c4e3-4fb9-9955-6a9b5656895a"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2c528ee8_b2f27fe8",
         "filename": "cps-service/src/main/java/org/onap/cps/utils/ParsingErrorMessageUtil.java",
         "patchSetId": 3
