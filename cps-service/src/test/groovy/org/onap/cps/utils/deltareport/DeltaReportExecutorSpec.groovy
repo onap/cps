@@ -1,6 +1,7 @@
 /*
  *  ============LICENSE_START=======================================================
  *  Copyright (C) 2025 Deutsche Telekom AG
+ *  Modifications Copyright (C) 2026 OpenInfra Foundation Europe. All rights reserved.
  *  ================================================================================
  *  Licensed under the Apache License, Version 2.0 (the "License");
  *  you may not use this file except in compliance with the License.
@@ -77,6 +78,9 @@ class DeltaReportExecutorSpec extends Specification {
     static def CREATE_LIST_XML = '<deltaReports><deltaReport><action>create</action><xpath>/bookstore/categories[@code=\'1\']</xpath><targetData><books><price>20</price></books></targetData></deltaReport></deltaReports>'
     static def CREATE_PARENT_LIST_XML = '<deltaReports><deltaReport><action>create</action><xpath>/bookstore-address[@bookstore-name=\'Easons\']</xpath><targetData><bookstore-address><bookstore-name>Easons</bookstore-name></bookstore-address></targetData></deltaReport></deltaReports>'
     static def REPLACE_XML = '<deltaReports><deltaReport><action>replace</action><xpath>/bookstore/categories[@code=\'1\']</xpath><sourceData><categories><code>1</code><name>Children</name></categories></sourceData><targetData><categories><code>1</code><name>Kids</name></categories></targetData></deltaReport></deltaReports>'
+
+    static def NESTED_TOO_DEEP_JSON = '[' * 1001
+    static def MALFORMED_ATTRIBUTE_XML = '<?xml version="1.0" encoding="UTF-8"?><data attrl""v=a><nested>text</nested></data>'
 
     def dataspaceName = 'some-dataspace'
     def schemaSetName = 'some-schema-set'
@@ -176,6 +180,17 @@ class DeltaReportExecutorSpec extends Specification {
             dataNodeFactory.createDataNodesWithAnchorParentXpathAndNodeData(anchor1, xpathForDeleteOperation, sourceDataForDeleteOperation, ContentType.JSON) >> {throw new DataValidationException('Data Validation Failed')}
         and: 'a DataValidationException is thrown'
             thrown(DataValidationException)
+    }
+
+    def 'Apply delta report with #scenario (exception without location).'() {
+        when: 'attempt to apply delta using the invalid delta report'
+            objectUnderTest.applyChangesInDeltaReport(dataspaceName, ANCHOR_NAME_1, deltaReport, contentType)
+        then: 'a DataValidationException is thrown'
+            thrown(DataValidationException)
+        where: 'following invalid delta reports are used'
+            scenario                  | deltaReport             | contentType
+            'JSON nested too deep'    | NESTED_TOO_DEEP_JSON    | JSON
+            'XML malformed attribute' | MALFORMED_ATTRIBUTE_XML | XML
     }
 
     def 'Apply delta report with an invalid xpath'() {
